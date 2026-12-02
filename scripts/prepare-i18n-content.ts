@@ -11,6 +11,7 @@ import { logger } from '@docusaurus/logger';
 import { addFrontmatterToAllDocs } from './tasks/add-frontmatter.ts';
 import { fixContent } from './tasks/md-fixers.ts';
 import { repairApiHistory } from './tasks/repair-api-history.ts';
+import { syncHeadingIdsInFolder } from './tasks/sync-heading-ids.ts';
 import {
   type ApiHistoryProblem,
   logApiHistoryProblems,
@@ -18,6 +19,7 @@ import {
 } from './tasks/validate-api-history.ts';
 
 const DOCS_FOLDER = path.join('docs', 'latest');
+const BLOG_FOLDER = 'blog';
 const API_HISTORY_SCHEMA = path.join(DOCS_FOLDER, 'api-history.schema.json');
 
 const start = async () => {
@@ -80,6 +82,25 @@ const start = async () => {
     logger.info(
       `Repaired ${logger.green(String(repaired))} API history block(s) (${logger.green(locale)})`,
     );
+
+    // Translated headings get translated IDs, which breaks every link to them
+    // (e.g. `app.md#event-ready`), so give them their English IDs instead
+    logger.info(`Using English heading IDs (${logger.green(locale)})`);
+    for (const [translatedFolder, englishFolder, options] of [
+      [path.join(localeDocs, 'latest'), DOCS_FOLDER, {}],
+      [
+        path.join('i18n', locale, 'docusaurus-plugin-content-blog'),
+        BLOG_FOLDER,
+        // The blog plugin drops the `#` title before generating heading IDs
+        { removeContentTitle: true },
+      ],
+    ] as const) {
+      const { files, added, codeMismatches, remappedLinks, skipped } =
+        await syncHeadingIdsInFolder(translatedFolder, englishFolder, options);
+      logger.info(
+        `Added ${logger.green(String(added))} English heading ID(s) to ${logger.green(String(files))} file(s) in ${logger.green(translatedFolder)} (${codeMismatches} paired despite different inline code), pointed ${logger.green(String(remappedLinks))} link(s) to them, skipped ${logger.green(String(skipped.length))} file(s)`,
+      );
+    }
 
     logger.info(`Validating API history blocks (${logger.green(locale)})`);
     apiHistoryProblems.push(
