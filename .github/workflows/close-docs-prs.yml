@@ -1,0 +1,40 @@
+name: Close docs PRs
+
+on:
+  # Needs a write token to comment on and close PRs from forks. The PR head is
+  # never checked out and no PR-controlled values are used in scripts.
+  pull_request_target: # zizmor: ignore[dangerous-triggers]
+    types:
+      - opened
+      - reopened
+    paths:
+      - 'docs/**'
+
+permissions: {}
+
+jobs:
+  close-docs-pr:
+    name: Close PR that modifies docs/
+    # docs/ is synced from electron/electron by the docs updater bot. Skip bots
+    # and maintainers, and on reopen only act if the author reopened it so a
+    # maintainer can deliberately reopen a PR.
+    if: >-
+      github.repository == 'electron/website' &&
+      github.event.pull_request.user.type != 'Bot' &&
+      !contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.pull_request.author_association) &&
+      (github.event.action == 'opened' || github.event.sender.login == github.event.pull_request.user.login)
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Comment and close PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BODY: |
+            Thanks for your contribution! The documentation on electronjs.org is generated from the `docs/` folder in the electron/electron repository, so changes made to `docs/` here would be overwritten by the next docs sync.
+
+            Please open your change against the files under `docs/` in https://github.com/electron/electron instead. Its [contributing guide](https://github.com/electron/electron/blob/main/CONTRIBUTING.md) has more details.
+
+            This pull request is being closed automatically.
+        run: gh pr close "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --comment "$BODY"
