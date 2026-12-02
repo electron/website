@@ -36,7 +36,8 @@ heads-down work or recharge going into the new year.
 ### **What will be the same in December**
 
 1. Zero-day and other major security-related releases will be published as necessary. Security incidents
-   should be reported via the escalation policy outlined in the SECURITY.md document.
+   should be reported via the escalation policy outlined in the [SECURITY.md](https://github.com/electron/electron/blob/main/SECURITY.md)
+   document.
 1. Code of Conduct reports and moderation will continue.
 
 ### **What will be different in December**
