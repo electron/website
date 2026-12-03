@@ -3081,9 +3081,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@electron/lint-roller@npm:^4.0.0":
-  version: 4.0.0
-  resolution: "@electron/lint-roller@npm:4.0.0"
+"@electron/lint-roller@npm:^4.1.0":
+  version: 4.1.0
+  resolution: "@electron/lint-roller@npm:4.1.0"
   dependencies:
     "@dsanders11/vscode-markdown-languageservice": "npm:^0.3.0"
     ajv: "npm:^8.16.0"
@@ -3113,7 +3113,7 @@ __metadata:
     lint-roller-markdown-oxfmt: dist/bin/lint-markdown-oxfmt.js
     lint-roller-markdown-oxlint: dist/bin/lint-markdown-oxlint.js
     lint-roller-markdown-ts-check: dist/bin/lint-markdown-ts-check.js
-  checksum: 10c0/d7235ba9730eb76deb6900f799f5f6d8dfb585662c6c9539891cc4aa9b6c634f97d5420c810bc8a0cab02160fdffbb9edbf2763bcd5b76e13b08921d81492568
+  checksum: 10c0/1441b5595c9649dbc4bcf4f96d78f6222dd2cd211c4dab8f9ac9bcb3d5b1fcbf279d4133814b9449261e7f8cf8ef1e9666c7f81727fdaf34b91385d92cd07789
   languageName: node
   linkType: hard
 
@@ -8258,7 +8258,7 @@ __metadata:
     "@docusaurus/types": "npm:3.10.2"
     "@electron/docs-parser": "npm:^3.0.3"
     "@electron/fiddle-core": "npm:^2.2.2"
-    "@electron/lint-roller": "npm:^4.0.0"
+    "@electron/lint-roller": "npm:^4.1.0"
     "@mdx-js/react": "npm:^3.0.0"
     "@tsconfig/docusaurus": "npm:^2.0.3"
     "@types/adm-zip": "npm:^0.5.5"
