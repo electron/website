@@ -9,7 +9,7 @@ import path from 'node:path';
 import { logger } from '@docusaurus/logger';
 
 import { addFrontmatterToAllDocs } from './tasks/add-frontmatter.ts';
-import { convertHtmlComments, fixContent } from './tasks/md-fixers.ts';
+import { fixContent } from './tasks/md-fixers.ts';
 import { repairApiHistory } from './tasks/repair-api-history.ts';
 import {
   type ApiHistoryProblem,
@@ -85,12 +85,6 @@ const start = async () => {
     apiHistoryProblems.push(
       ...(await validateApiHistory(localeDocs, API_HISTORY_SCHEMA, 'latest')),
     );
-
-    // Last, as the steps above don't expect content in comments to be visible
-    logger.info(
-      `Converting HTML comments to MDX comments (${logger.green(locale)})`,
-    );
-    await convertHtmlComments(localeDocs, 'latest');
   }
 
   // Repaired blocks are valid by construction, so anything left is a broken
