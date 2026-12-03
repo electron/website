@@ -47,11 +47,24 @@ interface Entry {
 const IGNORED_FILE_NAMES = new Set(['AGENTS.md', 'CLAUDE.md']);
 
 /**
- * Files at the root of Electron's `docs/` folder that only serve the
- * electron/electron repo (the GitHub index page and tooling config), so they
- * should not be synced to the site.
+ * Files at the root of Electron's `docs/` folder that are only meant for
+ * browsing the docs on GitHub, so they should not become site pages.
  */
-const IGNORED_ROOT_FILES = new Set(['.oxfmtrc.json', 'README.md']);
+const IGNORED_ROOT_FILES = new Set(['README.md']);
+
+/**
+ * Whether a synced file should be left out of the site. Besides the lists
+ * above, this skips dotfiles (e.g. `.oxfmtrc.json`, `fiddles/.eslintrc.json`),
+ * which are tooling config for the electron/electron repo.
+ */
+const isIgnoredFile = (relativeFilePath: string) => {
+  const name = path.basename(relativeFilePath);
+  return (
+    name.startsWith('.') ||
+    IGNORED_FILE_NAMES.has(name) ||
+    IGNORED_ROOT_FILES.has(relativeFilePath)
+  );
+};
 
 /**
  * Saves the file on disk creating the necessary folders
@@ -68,10 +81,7 @@ const saveContents = async (files: Entry[], destination: string) => {
       continue;
     }
 
-    if (
-      IGNORED_FILE_NAMES.has(path.basename(relativeFilePath)) ||
-      IGNORED_ROOT_FILES.has(relativeFilePath)
-    ) {
+    if (isIgnoredFile(relativeFilePath)) {
       continue;
     }
 
