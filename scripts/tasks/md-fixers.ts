@@ -1,6 +1,9 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
+import { fromMarkdown } from 'mdast-util-from-markdown';
+import { visit } from 'unist-util-visit';
+
 const fiddlePathFixRegex = /```fiddle docs\//;
 
 const fiddleTransformer = (line: string) => {
@@ -155,6 +158,83 @@ const fixReturnLines = (content: string) => {
   return content.replace(/\n\n(\n)+/g, '\n\n');
 };
 
+const frontmatterRegex = /^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/;
+const htmlCommentRegex = /<!--([\s\S]*?)-->/g;
+
+/**
+ * MDX 2+ doesn't support HTML comments, which Docusaurus only handles while
+ * `markdown.mdx1Compat.comments` is enabled. Convert them to MDX comments,
+ * which are JavaScript block comments in curly braces, instead.
+ *
+ * The document is parsed so that comments in code (fenced code blocks and
+ * inline code) are left alone. Like MDX, indented code is not recognized.
+ * Comments inside raw HTML are converted too, since MDX parses it as JSX,
+ * where MDX comments also work.
+ * @param doc
+ */
+export const htmlCommentsToMdx = (doc: string) => {
+  if (!doc.includes('<!--')) return doc;
+
+  // Leave the frontmatter alone, which isn't markdown
+  const frontmatterLength = frontmatterRegex.exec(doc)?.[0].length ?? 0;
+  const frontmatter = doc.slice(0, frontmatterLength);
+  let content = doc.slice(frontmatterLength);
+
+  const tree = fromMarkdown(content, {
+    extensions: [{ disable: { null: ['codeIndented'] } }],
+  });
+  const ranges: [number, number][] = [];
+
+  visit(tree, 'html', (node) => {
+    const { start, end } = node.position ?? {};
+    if (
+      node.value.includes('<!--') &&
+      start?.offset !== undefined &&
+      end?.offset !== undefined
+    ) {
+      ranges.push([start.offset, end.offset]);
+    }
+  });
+
+  // Replace from the end so the earlier offsets stay valid
+  for (const [start, end] of ranges.reverse()) {
+    const html = content.slice(start, end).replace(
+      htmlCommentRegex,
+      // A `*/` in the text would end the MDX comment early
+      (_, text: string) => `{/*${text.replaceAll('*/', '*\\/')}*/}`,
+    );
+    content = content.slice(0, start) + html + content.slice(end);
+  }
+
+  return frontmatter + content;
+};
+
+/**
+ * Applies `fixer` to all the md files found in the given `root` (recursively).
+ * @param root
+ * @param version
+ * @param fixer
+ */
+const fixFiles = async (
+  root: string,
+  version: string,
+  fixer: (content: string) => string,
+) => {
+  const files = fs.glob(`${version}/**/*.md`, {
+    cwd: root,
+  });
+
+  for await (const filePath of files) {
+    const fullFilePath = path.join(root, filePath);
+    const content = await fs.readFile(fullFilePath, 'utf-8');
+    const fixedContent = fixer(content);
+
+    if (fixedContent !== content) {
+      await fs.writeFile(fullFilePath, fixedContent, 'utf-8');
+    }
+  }
+};
+
 /**
  * The current doc's format on `electron/electron` cannot be used
  * directly by docusaurus. This function transform all the md files
@@ -164,20 +244,23 @@ const fixReturnLines = (content: string) => {
  * @param version
  */
 export const fixContent = async (root: string, version = 'latest') => {
-  const files = fs.glob(`${version}/**/*.md`, {
-    cwd: root,
-  });
-
-  for await (const filePath of files) {
-    const fullFilePath = path.join(root, filePath);
-    const content = await fs.readFile(fullFilePath, 'utf-8');
-
-    let fixedContent = transform(content);
+  await fixFiles(root, version, (content) => {
+    const fixedContent = transform(content);
 
     // These analyze the document globally instead of line by line,
     // thus why they cannot be part of `transform`
-    fixedContent = fixReturnLines(fixedContent);
+    return fixReturnLines(fixedContent);
+  });
+};
 
-    await fs.writeFile(path.join(root, filePath), fixedContent, 'utf-8');
-  }
+/**
+ * Converts the HTML comments of all the md files found in the given `root`
+ * (recursively) to MDX comments. This needs to run after anything that looks
+ * for content in HTML comments (e.g. API history blocks) or that parses the
+ * documents as CommonMark, where the content of an MDX comment isn't hidden.
+ * @param root
+ * @param version
+ */
+export const convertHtmlComments = async (root: string, version = 'latest') => {
+  await fixFiles(root, version, htmlCommentsToMdx);
 };

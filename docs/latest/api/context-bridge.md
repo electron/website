@@ -65,7 +65,7 @@ The `contextBridge` module has the following methods:
 
 ### `contextBridge.executeInMainWorld(executionScript)` _Experimental_
 
-<!-- TODO(samuelmaddock): add generics to map the `args` types to the `func` params  -->
+{/* TODO(samuelmaddock): add generics to map the `args` types to the `func` params  */}
 
 * `executionScript` Object
   * `func` (...args: any[]) => any - A JavaScript function to execute. This function will be serialized which means

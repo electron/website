@@ -13,7 +13,7 @@ import { latestElectronVersion } from '../src/util/latest-electron-version.ts';
 
 import { copyLocalDocumentation, download } from './tasks/download-docs.ts';
 import { addFrontmatterToAllDocs } from './tasks/add-frontmatter.ts';
-import { fixContent } from './tasks/md-fixers.ts';
+import { convertHtmlComments, fixContent } from './tasks/md-fixers.ts';
 import { copyNewContent } from './tasks/copy-new-content.ts';
 import { preprocessApiHistory } from './tasks/preprocess-api-history.ts';
 
@@ -79,6 +79,11 @@ const start = async (source: string): Promise<void> => {
 
   logger.info('Adding automatic frontmatter');
   await addFrontmatterToAllDocs(DOCS_FOLDER);
+
+  // Last, as the steps above look for content in HTML comments, or don't
+  // expect content in comments to be visible
+  logger.info('Converting HTML comments to MDX comments');
+  await convertHtmlComments('docs', 'latest');
 };
 
 start(process.argv[2]);

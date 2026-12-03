@@ -9,7 +9,7 @@ hide_title: true
 
 ## Overview
 
-<!-- ✍ Update this section if you want to provide more details -->
+{/* ✍ Update this section if you want to provide more details */}
 
 This guide will take you through the process of setting your Electron app as the default
 handler for a specific [protocol](../api/protocol.md).
@@ -211,7 +211,7 @@ After you start your Electron app, you can enter in a URL in your browser that c
 protocol, for example `"electron-fiddle://open"` and observe that the application will respond and
 show an error dialog box.
 
-<!--
+{/*
     Because Electron examples usually require multiple files (HTML, CSS, JS
     for the main and renderer process, etc.), we use this custom code block
     for Fiddle (https://www.electronjs.org/fiddle).
@@ -219,10 +219,10 @@ show an error dialog box.
     example.
     The content in this codeblock will not be rendered in the website so you
     can leave it empty.
--->
+*/}
 
 ```fiddle docs/latest/fiddles/system/protocol-handler/launch-app-from-URL-in-another-app
 
 ```
 
-<!-- ✍ Explanation of the code below -->
+{/* ✍ Explanation of the code below */}

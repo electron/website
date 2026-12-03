@@ -92,7 +92,7 @@ Some quick tips on building once your checkout is set up:
 > guide.
 
 <details>
-<!-- markdownlint-disable-next-line MD033 -->
+{/* markdownlint-disable-next-line MD033 */}
 <summary><strong>Manual setup (advanced)</strong></summary>
 
 ## Manual setup (advanced)

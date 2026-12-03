@@ -237,7 +237,7 @@ to pass arbitrary messages between the two kinds of processes.
 In the next part of the tutorial, we will be showing you resources on adding more
 functionality to your app, then teaching you how to distribute your app to users.
 
-<!-- Links -->
+{/* Links */}
 
 [content-script]: https://developer.chrome.com/docs/extensions/mv3/content_scripts/
 [contextbridge]: ../api/context-bridge.md
@@ -249,7 +249,7 @@ functionality to your app, then teaching you how to distribute your app to users
 [node-api]: https://nodejs.org/dist/latest/docs/api/
 [path-join]: https://nodejs.org/api/path.html#path_path_join_paths
 
-<!-- Tutorial links -->
+{/* Tutorial links */}
 
 [prerequisites]: tutorial-1-prerequisites.md
 [building your first app]: tutorial-2-first-app.md

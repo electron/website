@@ -99,7 +99,7 @@ out [this video tutorial][procmon-instructions] provided by Microsoft.
 [procmon-instructions]: https://learn.microsoft.com/en-us/shows/defrag-tools/4-process-monitor
 
 ## Using WinDbg
-<!-- TODO(@codebytere): add images and more information here? -->
+{/* TODO(@codebytere): add images and more information here? */}
 
 It's possible to debug crashes and issues in the Renderer process with [WinDbg](https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/getting-started-with-windbg).
 

@@ -218,7 +218,7 @@ own update server and configure the autoUpdater module yourself.
 [`update-electron-app`]: https://github.com/electron/update-electron-app
 [update-server]: ./updates.md
 
-<!-- Tutorial links -->
+{/* Tutorial links */}
 
 [prerequisites]: tutorial-1-prerequisites.md
 [building your first app]: tutorial-2-first-app.md
