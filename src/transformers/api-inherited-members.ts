@@ -379,10 +379,17 @@ function retargetAnchors(
       ...renames.map(([from, to]) => replacePrefix(id, from, to)),
       id,
     ].find((candidate) => anchors.has(candidate));
-    link.url = target
-      ? `#${target}`
-      : `./${path.basename(ancestor.filePath)}${link.url}`;
+    link.url = target ? `#${target}` : `${pageLink(ancestor)}${link.url}`;
   });
+}
+
+/**
+ * Links to the page of `ancestor`, a sibling doc, written as a bare file name
+ * (`view.md`) as the API docs write sibling links: `github-content-links.ts`
+ * rewrites a `./` link on a translated page to a GitHub URL.
+ */
+function pageLink(ancestor: AncestorDoc): string {
+  return path.basename(ancestor.filePath);
 }
 
 function inheritedFromNote(ancestor: AncestorDoc): Paragraph {
@@ -395,7 +402,7 @@ function inheritedFromNote(ancestor: AncestorDoc): Paragraph {
           { type: 'text', value: 'Inherited from ' },
           {
             type: 'link',
-            url: `./${path.basename(ancestor.filePath)}`,
+            url: pageLink(ancestor),
             children: [{ type: 'inlineCode', value: ancestor.className }],
           },
         ],

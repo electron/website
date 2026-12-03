@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { describe, it } from 'node:test';
+import { describe, it, mock } from 'node:test';
 
+import { ElectronVersions } from '@electron/fiddle-core';
 import type { Heading, Root, RootContent } from 'mdast';
 import { toString } from 'mdast-util-to-string';
 import { remark } from 'remark';
@@ -500,7 +501,7 @@ Emitted when the window is going to be closed.
         const note = noteNodeAfter(tree, heading);
         assert.equal(toString(note), 'Inherited from BaseWindow');
         const [link] = linkUrls({ type: 'root', children: [note] });
-        assert.equal(link, './base-window.md');
+        assert.equal(link, 'base-window.md');
       }
     });
 
@@ -628,7 +629,7 @@ Sets the image.
       const urls = linkUrls(imageView);
       assert.ok(urls.includes('#imagegetbounds'));
       assert.ok(!urls.includes('#viewgetbounds'));
-      assert.ok(urls.includes('./view.md#view-customization'));
+      assert.ok(urls.includes('view.md#view-customization'));
       assert.ok(!urls.includes('#view-customization'));
     });
 
@@ -874,14 +875,14 @@ See [\`win.setBounds(bounds)\`](#winsetboundsbounds),
     it('links class-name statics not on the child page to the parent', () => {
       // The child declares `getFocusedWindow(options)`, so that id differs
       for (const urls of [staticLinks, instanceLinks]) {
-        assert.ok(urls.includes('./base-window.md#basewindowgetfocusedwindow'));
+        assert.ok(urls.includes('base-window.md#basewindowgetfocusedwindow'));
       }
     });
 
     it('links the parent constructor and prose headings to the parent', () => {
-      assert.ok(staticLinks.includes('./base-window.md#new-basewindowoptions'));
+      assert.ok(staticLinks.includes('base-window.md#new-basewindowoptions'));
       assert.ok(
-        staticLinks.includes('./base-window.md#parent-and-child-windows'),
+        staticLinks.includes('base-window.md#parent-and-child-windows'),
       );
     });
 
@@ -899,7 +900,7 @@ See [\`win.setBounds(bounds)\`](#winsetboundsbounds),
       );
       assert.deepEqual(urls, {
         'from-view': '#browserwindowfromviewview',
-        focused: './base-window.md#basewindowgetfocusedwindow',
+        focused: 'base-window.md#basewindowgetfocusedwindow',
       });
     });
 
@@ -957,7 +958,108 @@ See [\`$parent.bar()\`](#$parentbar) and [intro](#$parent-intro).
       assert.deepEqual(injectedTexts(tree), ['kid.foo()', 'kid.bar()']);
       const urls = linkUrls(tree);
       assert.ok(urls.includes('#kidbar'), urls.join(', '));
-      assert.ok(urls.includes('./dollar-parent.md#$parent-intro'));
+      assert.ok(urls.includes('dollar-parent.md#$parent-intro'));
+    });
+  });
+
+  describe('parent links after github-content-links', async () => {
+    // `githubContentsLinks` only needs a version for the links it rewrites
+    const version = '0.0.0-test';
+    mock.method(
+      ElectronVersions,
+      'create',
+      async () => ({ latestStable: { version } }) as ElectronVersions,
+    );
+    const github = `https://github.com/electron/electron/blob/v${version}/`;
+    // Docusaurus loads the transformers as CommonJS, which defines the
+    // `__dirname` that `github-content-links.ts` reads when it is loaded
+    Object.assign(globalThis, {
+      __dirname: path.resolve(process.cwd(), 'src/transformers'),
+    });
+    const { default: githubContentsLinks } =
+      await import('./github-content-links.ts');
+    delete (globalThis as { __dirname?: string }).__dirname;
+
+    /** Runs both transformers over `filePath`, in `docusaurus.config.ts` order. */
+    async function transformAndLink(filePath: string): Promise<Root> {
+      const markdown = fs.readFileSync(filePath, 'utf-8');
+      const processor = remark()
+        .use(remarkGfm)
+        .use(apiInheritedMembers)
+        .use(githubContentsLinks);
+      const tree = processor.parse(markdown.replace(FRONTMATTER, ''));
+      await processor.run(tree, { path: filePath, value: markdown });
+      return tree;
+    }
+
+    /** A Crowdin export keeps untranslated strings in English. */
+    function writeTranslated(files: Record<string, string>): string {
+      const dir = path.join(
+        fs.mkdtempSync(path.join(os.tmpdir(), 'inherited-')),
+        'i18n/de/docusaurus-plugin-content-docs/current/latest/api',
+      );
+      fs.mkdirSync(dir, { recursive: true });
+      for (const [name, content] of Object.entries(files)) {
+        fs.writeFileSync(path.join(dir, name), content);
+      }
+      return dir;
+    }
+
+    const real = (name: string) =>
+      fs.readFileSync(path.join(API_DIR, name), 'utf-8');
+    const translatedDir = writeTranslated({
+      'view.md': real('view.md'),
+      'image-view.md': real('image-view.md'),
+      'gadget.md': `# Gadget
+
+## Class: Gadget
+
+### Instance Methods
+
+#### \`gadget.spin()\`
+
+See [spinning](#spinning-gadgets).
+
+## Spinning gadgets
+`,
+      'gizmo.md': `# Gizmo
+
+## Class: Gizmo extends \`Gadget\`
+
+### Instance Methods
+
+#### \`gizmo.own()\`
+`,
+    });
+    const pages = {
+      English: await transformAndLink(path.join(API_DIR, 'image-view.md')),
+      translated: await transformAndLink(
+        path.join(translatedDir, 'image-view.md'),
+      ),
+    };
+
+    for (const [name, tree] of Object.entries(pages)) {
+      it(`links "Inherited from" notes to the sibling doc (${name})`, () => {
+        const headings = injectedHeadings(tree);
+        assert.ok(headings.length > 0);
+        for (const heading of headings) {
+          const note = noteNodeAfter(tree, heading);
+          const [link] = linkUrls({ type: 'root', children: [note] });
+          assert.equal(link, 'view.md');
+        }
+      });
+
+      it(`sends no parent link to GitHub (${name})`, () => {
+        const urls = linkUrls(tree);
+        assert.ok(!urls.some((url) => url.startsWith(`${github}view.md`)));
+      });
+    }
+
+    it('links retargeted anchors to the sibling doc (translated)', async () => {
+      const tree = await transformAndLink(path.join(translatedDir, 'gizmo.md'));
+      const urls = linkUrls(tree);
+      assert.ok(urls.includes('gadget.md#spinning-gadgets'), urls.join(', '));
+      assert.ok(!urls.some((url) => url.startsWith(github)), urls.join(', '));
     });
   });
 

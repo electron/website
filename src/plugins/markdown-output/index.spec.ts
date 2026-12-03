@@ -83,7 +83,7 @@ title: "ImageView"
 
 #### Event: 'bounds-changed'
 
-_Inherited from [\`View\`](./view.md)_
+_Inherited from [\`View\`](view.md)_
 
 Emitted when the bounds change. See [\`view.getBounds()\`](#imagegetbounds).
 
@@ -95,13 +95,13 @@ Emitted when the bounds change. See [\`view.getBounds()\`](#imagegetbounds).
 
 #### \`image.getBounds()\`
 
-_Inherited from [\`View\`](./view.md)_
+_Inherited from [\`View\`](view.md)_
 
 Returns [\`Rectangle\`][rectangle] - The bounds of this View.
 
 #### \`image.setVisible(visible)\`
 
-_Inherited from [\`View\`](./view.md)_
+_Inherited from [\`View\`](view.md)_
 
 * \`visible\` boolean - If false, the view will be hidden.
 
@@ -266,7 +266,7 @@ describe('markdown-output', () => {
           .parse(published.replace(FRONTMATTER, ''));
         assert.deepEqual(headings(tree), headings(transformed), name);
         assert.equal(
-          published.match(/^_Inherited from \[`\w+`\]\(\.\/[\w-]+\.md\)_$/gm)
+          published.match(/^_Inherited from \[`\w+`\]\([\w-]+\.md\)_$/gm)
             ?.length,
           injected.length,
           name,
