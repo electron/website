@@ -41,6 +41,12 @@ interface Entry {
 }
 
 /**
+ * Files in Electron's `docs/` folder that are instructions for AI coding
+ * agents rather than documentation, so they should not become site pages.
+ */
+const IGNORED_FILE_NAMES = new Set(['AGENTS.md', 'CLAUDE.md']);
+
+/**
  * Saves the file on disk creating the necessary folders
  * @param files Array of page entries
  * @param destination Destination path on disk
@@ -52,6 +58,10 @@ const saveContents = async (files: Entry[], destination: string) => {
 
     // These are files we do not need to copy
     if (finalPath === '') {
+      continue;
+    }
+
+    if (IGNORED_FILE_NAMES.has(path.basename(relativeFilePath))) {
       continue;
     }
 
