@@ -1,6 +1,12 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
+import { toString } from 'mdast-util-to-string';
+import { remark } from 'remark';
+import remarkGfm from 'remark-gfm';
+
+import type { BlockContent, DefinitionContent, Nodes } from 'mdast';
+
 /*
   To make `/docs/latest` have content we need to set the
   slug of a particular page to `/latest/`. `START_PAGE` is how we
@@ -39,66 +45,61 @@ const getTitleFromPath = (filepath: string) => {
   return title;
 };
 
+// GitHub alerts (`> [!NOTE]`), which are callouts rather than a description
+const ALERT_REGEX = /^\[!(?:NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]/i;
+
+const isAlert = (node: BlockContent | DefinitionContent) =>
+  node.type === 'blockquote' && ALERT_REGEX.test(toString(node).trimStart());
+
+// Paragraphs that are only an image (e.g. a screenshot), whose alt text isn't
+// a description
+const isImageOnly = (node: BlockContent | DefinitionContent) =>
+  node.type === 'paragraph' &&
+  node.children.every(
+    (child) =>
+      child.type === 'image' ||
+      child.type === 'imageReference' ||
+      (child.type === 'text' && child.value.trim() === ''),
+  );
+
 /**
- * Removes markdown links and quotes
- * @param content
+ * Like `toString`, but keeps a space where a hard line break or a paragraph
+ * boundary separates words
+ * @param node
  */
-const cleanUpMarkdown = (content: string) => {
-  const mdLinkRegex = /\[(.*?)\][([].*?[)\]]/gim;
-  const groups = content.matchAll(mdLinkRegex);
-  let cleanedUp = content;
-
-  if (!groups) {
-    return cleanedUp;
+const toText = (node: Nodes): string => {
+  if (node.type === 'break') return ' ';
+  if ('children' in node) {
+    const separator = node.type === 'blockquote' ? ' ' : '';
+    return node.children.map((child) => toText(child)).join(separator);
   }
-
-  for (const group of groups) {
-    const [match, replacement] = group;
-    cleanedUp = cleanedUp.replace(match, replacement);
-  }
-
-  // Other link formats and inline codeblocks
-  cleanedUp = cleanedUp
-    .replace(/\[`/g, '')
-    .replace(/`\]/g, '')
-    .replace(/`/g, '')
-    .trim();
-
-  return cleanedUp;
+  return toString(node);
 };
 
 /**
- * Returns the first paragraph of content (first
- * occurrence of `\n\n`) without
- * considering the headers
+ * Returns the first paragraph of the content as plain text (links and inline
+ * code reduced to their text), skipping headings, lists, code blocks, images
+ * and GitHub alerts. A blockquote counts as a paragraph, as API pages put their
+ * summary in one (`> Control your application's event lifecycle.`).
  * @param content
  */
-const getDescriptionFromContent = (content: string) => {
-  const lines = content.split('\n');
+export const getDescriptionFromContent = (content: string) => {
+  const tree = remark().use(remarkGfm).parse(content);
 
-  let description = '';
-  let subHeader = false;
-
-  for (const line of lines) {
-    const trimmedLine = line.trim();
-
-    // The content of structures is often only bullet lists and no general description
-    if (trimmedLine.startsWith('#') || trimmedLine.startsWith('*')) {
-      if (subHeader && description.length > 0) {
-        return cleanUpMarkdown(description.trim());
-      } else {
-        subHeader = true;
+  for (const node of tree.children) {
+    if (
+      (node.type === 'paragraph' || node.type === 'blockquote') &&
+      !isAlert(node) &&
+      !isImageOnly(node)
+    ) {
+      const text = toText(node).replace(/\s+/g, ' ').trim();
+      if (text.length > 0) {
+        return text;
       }
-    } else if (trimmedLine.length === 0) {
-      if (description.length > 0) {
-        return cleanUpMarkdown(description.trim());
-      }
-    } else {
-      description += `${trimmedLine.replace(/^>/, '')} `;
     }
   }
 
-  return description;
+  return '';
 };
 
 /**
@@ -106,7 +107,7 @@ const getDescriptionFromContent = (content: string) => {
  * @param content
  * @param filepath
  */
-const addFrontMatter = (content: string, filepath: string) => {
+export const addFrontMatter = (content: string, filepath: string) => {
   if (content.startsWith('---')) {
     return content;
   }
@@ -137,7 +138,7 @@ const addFrontMatter = (content: string, filepath: string) => {
 
   const mdWithFrontmatter = `---
 title: "${title}"
-description: "${description.replace(/"/g, '\\"')}"
+description: ${JSON.stringify(description)}
 slug: ${slug}
 hide_title: false
 ---
