@@ -8,7 +8,7 @@ import {
   getHeadings,
   remapLinkFragments,
   syncHeadingIds,
-  syncHeadingIdsInFolder,
+  syncHeadingIdsInFolders,
 } from './sync-heading-ids.ts';
 
 const md = (...lines: string[]) => lines.join('\n') + '\n';
@@ -197,15 +197,55 @@ describe('syncHeadingIds', () => {
     assert.equal(result.content, french);
   });
 
+  it('gives level-1 section headings their English IDs', () => {
+    const result = syncHeadingIds(
+      md('# Titre', '', '## Intro', '', '# Autre section'),
+      md('# Title', '', '## Intro', '', '# Other section'),
+    );
+    assert.equal(
+      result.content,
+      md(
+        '# Titre',
+        '',
+        '## Intro {#intro}',
+        '',
+        '# Autre section {#other-section}',
+      ),
+    );
+  });
+
+  it('treats a level-1 heading as a section when another heading comes first', () => {
+    const result = syncHeadingIds(
+      md('## Intro', '', '# Section'),
+      md('## Intro', '', '# Part'),
+    );
+    assert.equal(
+      result.content,
+      md('## Intro {#intro}', '', '# Section {#part}'),
+    );
+  });
+
   it('ignores the blog content title when asked to', () => {
     const result = syncHeadingIds(
-      md('# Titre du billet', '', '## Introduction'),
-      md('# Post title', '', '## Intro'),
+      md(
+        '# Titre du billet',
+        '',
+        '## Introduction',
+        '',
+        '# Ce que cela change',
+      ),
+      md('# Post title', '', '## Intro', '', '# What this means'),
       { removeContentTitle: true },
     );
     assert.equal(
       result.content,
-      md('# Titre du billet', '', '## Introduction {#intro}'),
+      md(
+        '# Titre du billet',
+        '',
+        '## Introduction {#intro}',
+        '',
+        '# Ce que cela change {#what-this-means}',
+      ),
     );
   });
 });
@@ -240,19 +280,27 @@ describe('remapLinkFragments', () => {
     const content = md(
       '[ok](#event-ready) [inconnu](#autre) [ailleurs](other.md#événement--ready)',
     );
-    const result = remapLinkFragments(content, (linkPath) =>
-      linkPath === '' ? target : undefined,
+    const unresolved: string[] = [];
+    const result = remapLinkFragments(
+      content,
+      (linkPath) => (linkPath === '' ? target : undefined),
+      (url) => unresolved.push(url),
     );
     assert.equal(result.remapped, 0);
     assert.equal(result.content, content);
+    assert.deepEqual(unresolved, ['other.md#événement--ready']);
   });
 });
 
-describe('syncHeadingIdsInFolder', () => {
+describe('syncHeadingIdsInFolders', () => {
   let tmp: string;
+  let english: string;
+  let french: string;
 
   beforeEach(async () => {
     tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'sync-heading-ids-'));
+    english = path.join(tmp, 'en');
+    french = path.join(tmp, 'fr');
   });
 
   afterEach(async () => {
@@ -263,10 +311,9 @@ describe('syncHeadingIdsInFolder', () => {
     await fs.mkdir(path.dirname(file), { recursive: true });
     await fs.writeFile(file, content, 'utf-8');
   };
+  const read = (file: string) => fs.readFile(file, 'utf-8');
 
   it('updates translated files and links between them', async () => {
-    const english = path.join(tmp, 'en');
-    const french = path.join(tmp, 'fr');
     await write(path.join(english, 'api', 'app.md'), md("## Event: 'ready'"));
     await write(
       path.join(english, 'tutorial', 'intro.md'),
@@ -281,51 +328,107 @@ describe('syncHeadingIdsInFolder', () => {
       md(
         '## Bien démarrer',
         '',
-        'Voir [ready](../api/app.md#événement--ready).',
+        'Voir [ready](../api/app.md#événement--ready) et [sans .md](../api/app#événement--ready).',
       ),
     );
     // No English counterpart: left as is
     await write(path.join(french, 'extra.md'), md('## Seulement en français'));
 
-    const result = await syncHeadingIdsInFolder(french, english);
+    const [result] = await syncHeadingIdsInFolders([
+      { root: french, englishRoot: english },
+    ]);
 
     assert.deepEqual(result, {
+      root: french,
       files: 2,
       added: 2,
       codeMismatches: 0,
-      remappedLinks: 1,
+      remappedLinks: 2,
       skipped: [],
     });
     assert.equal(
-      await fs.readFile(path.join(french, 'api', 'app.md'), 'utf-8'),
+      await read(path.join(french, 'api', 'app.md')),
       md("## Événement : 'ready' {#event-ready}"),
     );
     assert.equal(
-      await fs.readFile(path.join(french, 'tutorial', 'intro.md'), 'utf-8'),
+      await read(path.join(french, 'tutorial', 'intro.md')),
       md(
         '## Bien démarrer {#getting-started}',
         '',
-        'Voir [ready](../api/app.md#event-ready).',
+        'Voir [ready](../api/app.md#event-ready) et [sans .md](../api/app#event-ready).',
       ),
     );
     assert.equal(
-      await fs.readFile(path.join(french, 'extra.md'), 'utf-8'),
+      await read(path.join(french, 'extra.md')),
       md('## Seulement en français'),
     );
   });
 
+  it('resolves links to routes across folders', async () => {
+    const docs = {
+      en: path.join(english, 'docs'),
+      fr: path.join(french, 'docs'),
+    };
+    const blog = {
+      en: path.join(english, 'blog'),
+      fr: path.join(french, 'blog'),
+    };
+    await write(path.join(docs.en, 'api', 'app.md'), md("## Event: 'ready'"));
+    await write(
+      path.join(docs.fr, 'api', 'app.md'),
+      md("## Événement : 'ready'"),
+    );
+    await write(path.join(blog.en, 'post.md'), md('# Post', '', 'Text'));
+    await write(
+      path.join(blog.fr, 'post.md'),
+      md(
+        '# Billet',
+        '',
+        '[a](/docs/latest/api/app#événement--ready)',
+        '[b](/fr/docs/latest/api/app/#événement--ready)',
+        '[c](https://www.electronjs.org/docs/latest/api/app#événement--ready)',
+        '[d](/docs/latest/api/unknown#événement--ready)',
+        '[e](https://example.com/#événement--ready)',
+      ),
+    );
+
+    const results = await syncHeadingIdsInFolders([
+      { root: docs.fr, englishRoot: docs.en, route: '/docs/latest/' },
+      {
+        root: blog.fr,
+        englishRoot: blog.en,
+        route: '/blog/',
+        options: { removeContentTitle: true },
+      },
+    ]);
+
+    assert.equal(results[1].remappedLinks, 3);
+    assert.equal(
+      await read(path.join(blog.fr, 'post.md')),
+      md(
+        '# Billet',
+        '',
+        '[a](/docs/latest/api/app#event-ready)',
+        '[b](/fr/docs/latest/api/app/#event-ready)',
+        '[c](https://www.electronjs.org/docs/latest/api/app#event-ready)',
+        '[d](/docs/latest/api/unknown#événement--ready)',
+        '[e](https://example.com/#événement--ready)',
+      ),
+    );
+  });
+
   it('reports skipped files and leaves them untouched', async () => {
-    const english = path.join(tmp, 'en');
-    const french = path.join(tmp, 'fr');
     await write(path.join(english, 'faq.md'), md('## One'));
     await write(path.join(french, 'faq.md'), md('## Un', '', '## Deux'));
 
-    const result = await syncHeadingIdsInFolder(french, english);
+    const [result] = await syncHeadingIdsInFolders([
+      { root: french, englishRoot: english },
+    ]);
 
     assert.equal(result.files, 0);
     assert.equal(result.skipped.length, 1);
     assert.equal(
-      await fs.readFile(path.join(french, 'faq.md'), 'utf-8'),
+      await read(path.join(french, 'faq.md')),
       md('## Un', '', '## Deux'),
     );
   });

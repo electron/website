@@ -11,7 +11,7 @@ import { logger } from '@docusaurus/logger';
 import { addFrontmatterToAllDocs } from './tasks/add-frontmatter.ts';
 import { fixContent } from './tasks/md-fixers.ts';
 import { repairApiHistory } from './tasks/repair-api-history.ts';
-import { syncHeadingIdsInFolder } from './tasks/sync-heading-ids.ts';
+import { syncHeadingIdsInFolders } from './tasks/sync-heading-ids.ts';
 import {
   type ApiHistoryProblem,
   logApiHistoryProblems,
@@ -86,19 +86,30 @@ const start = async () => {
     // Translated headings get translated IDs, which breaks every link to them
     // (e.g. `app.md#event-ready`), so give them their English IDs instead
     logger.info(`Using English heading IDs (${logger.green(locale)})`);
-    for (const [translatedFolder, englishFolder, options] of [
-      [path.join(localeDocs, 'latest'), DOCS_FOLDER, {}],
-      [
-        path.join('i18n', locale, 'docusaurus-plugin-content-blog'),
-        BLOG_FOLDER,
+    const headingIdResults = await syncHeadingIdsInFolders([
+      {
+        root: path.join(localeDocs, 'latest'),
+        englishRoot: DOCS_FOLDER,
+        route: '/docs/latest/',
+      },
+      {
+        root: path.join('i18n', locale, 'docusaurus-plugin-content-blog'),
+        englishRoot: BLOG_FOLDER,
+        route: '/blog/',
         // The blog plugin drops the `#` title before generating heading IDs
-        { removeContentTitle: true },
-      ],
-    ] as const) {
-      const { files, added, codeMismatches, remappedLinks, skipped } =
-        await syncHeadingIdsInFolder(translatedFolder, englishFolder, options);
+        options: { removeContentTitle: true },
+      },
+    ]);
+    for (const {
+      root,
+      files,
+      added,
+      codeMismatches,
+      remappedLinks,
+      skipped,
+    } of headingIdResults) {
       logger.info(
-        `Added ${logger.green(String(added))} English heading ID(s) to ${logger.green(String(files))} file(s) in ${logger.green(translatedFolder)} (${codeMismatches} paired despite different inline code), pointed ${logger.green(String(remappedLinks))} link(s) to them, skipped ${logger.green(String(skipped.length))} file(s)`,
+        `Added ${logger.green(String(added))} English heading ID(s) to ${logger.green(String(files))} file(s) in ${logger.green(root)} (${codeMismatches} paired despite different inline code), pointed ${logger.green(String(remappedLinks))} link(s) to them, skipped ${logger.green(String(skipped.length))} file(s)`,
       );
     }
 
