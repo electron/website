@@ -11,7 +11,8 @@ files: [
     {
       source: '/docs/**/*',
       translation: '/i18n/%two_letters_code%/docusaurus-plugin-content-docs/current/**/%original_file_name%',
-      ignore: ['/docs/**/fiddles', '/docs/**/images'],
+      # CLAUDE.md is guidance for AI coding agents, not documentation to translate
+      ignore: ['/docs/**/fiddles', '/docs/**/images', '/docs/**/CLAUDE.md'],
     },
     # Blog Markdown files
     {
