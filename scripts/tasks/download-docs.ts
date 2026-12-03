@@ -42,15 +42,12 @@ interface Entry {
 
 /**
  * Files in Electron's `docs/` folder that are not documentation, matched
- * against the path relative to `docs/`:
- * - `README.md` at the root, the index for browsing the docs on GitHub
- *   (nested ones like `development/README.md` are real pages)
- * - `AGENTS.md`/`CLAUDE.md` anywhere, instructions for AI coding agents
- * - dotfiles anywhere, tooling config like `.oxfmtrc.json` and
- *   `fiddles/.eslintrc.json`
+ * against the path relative to `docs/` at any depth:
+ * - `README.md`, indexes for browsing the docs on GitHub
+ * - `AGENTS.md`/`CLAUDE.md`, instructions for AI coding agents
+ * - dotfiles, tooling config like `.oxfmtrc.json` and `fiddles/.eslintrc.json`
  */
-const IGNORED_FILES =
-  /^README\.md$|(^|[/\\])(AGENTS\.md|CLAUDE\.md|\.[^/\\]*)$/;
+const IGNORED_FILES = /(^|[/\\])(AGENTS\.md|CLAUDE\.md|README\.md|\.[^/\\]*)$/;
 
 /**
  * Saves the file on disk creating the necessary folders
