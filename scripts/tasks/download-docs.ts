@@ -41,30 +41,16 @@ interface Entry {
 }
 
 /**
- * Files in Electron's `docs/` folder that are instructions for AI coding
- * agents rather than documentation, so they should not become site pages.
+ * Files in Electron's `docs/` folder that are not documentation, matched
+ * against the path relative to `docs/`:
+ * - `README.md` at the root, the index for browsing the docs on GitHub
+ *   (nested ones like `development/README.md` are real pages)
+ * - `AGENTS.md`/`CLAUDE.md` anywhere, instructions for AI coding agents
+ * - dotfiles anywhere, tooling config like `.oxfmtrc.json` and
+ *   `fiddles/.eslintrc.json`
  */
-const IGNORED_FILE_NAMES = new Set(['AGENTS.md', 'CLAUDE.md']);
-
-/**
- * Files at the root of Electron's `docs/` folder that are only meant for
- * browsing the docs on GitHub, so they should not become site pages.
- */
-const IGNORED_ROOT_FILES = new Set(['README.md']);
-
-/**
- * Whether a synced file should be left out of the site. Besides the lists
- * above, this skips dotfiles (e.g. `.oxfmtrc.json`, `fiddles/.eslintrc.json`),
- * which are tooling config for the electron/electron repo.
- */
-const isIgnoredFile = (relativeFilePath: string) => {
-  const name = path.basename(relativeFilePath);
-  return (
-    name.startsWith('.') ||
-    IGNORED_FILE_NAMES.has(name) ||
-    IGNORED_ROOT_FILES.has(relativeFilePath)
-  );
-};
+const IGNORED_FILES =
+  /^README\.md$|(^|[/\\])(AGENTS\.md|CLAUDE\.md|\.[^/\\]*)$/;
 
 /**
  * Saves the file on disk creating the necessary folders
@@ -81,7 +67,7 @@ const saveContents = async (files: Entry[], destination: string) => {
       continue;
     }
 
-    if (isIgnoredFile(relativeFilePath)) {
+    if (IGNORED_FILES.test(relativeFilePath)) {
       continue;
     }
 
