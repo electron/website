@@ -47,6 +47,13 @@ interface Entry {
 const IGNORED_FILE_NAMES = new Set(['AGENTS.md', 'CLAUDE.md']);
 
 /**
+ * Files at the root of Electron's `docs/` folder that only serve the
+ * electron/electron repo (the GitHub index page and tooling config), so they
+ * should not be synced to the site.
+ */
+const IGNORED_ROOT_FILES = new Set(['.oxfmtrc.json', 'README.md']);
+
+/**
  * Saves the file on disk creating the necessary folders
  * @param files Array of page entries
  * @param destination Destination path on disk
@@ -61,7 +68,10 @@ const saveContents = async (files: Entry[], destination: string) => {
       continue;
     }
 
-    if (IGNORED_FILE_NAMES.has(path.basename(relativeFilePath))) {
+    if (
+      IGNORED_FILE_NAMES.has(path.basename(relativeFilePath)) ||
+      IGNORED_ROOT_FILES.has(relativeFilePath)
+    ) {
       continue;
     }
 
