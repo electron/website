@@ -52,7 +52,7 @@ You can read more about the [new UtilityProcess API in our docs here](https://ww
 - Added `WebContents.opener` to access window opener and `webContents.fromFrame(frame)` to get the WebContents corresponding to a WebFrameMain instance. [#35140](https://github.com/electron/electron/pull/35140)
 - Added support for `navigator.mediaDevices.getDisplayMedia` via a new session handler, `ses.setDisplayMediaRequestHandler`. [#30702](https://github.com/electron/electron/pull/30702)
 
-<!--truncate-->
+{/* truncate */}
 
 ## Stack Changes
 

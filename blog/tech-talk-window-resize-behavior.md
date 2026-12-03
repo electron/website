@@ -35,7 +35,7 @@ Electron builds upon Chromium, the open source version of Google Chrome. When co
 
 Chromium has about 36 million lines of code. Electron is a large project, too. That is a lot of code that could be causing this issue.
 
-<!--truncate-->
+{/* truncate */}
 
 ## Narrowing down the root cause
 

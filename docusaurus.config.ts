@@ -55,13 +55,6 @@ const config: Config = {
     : [],
   markdown: {
     mermaid: true,
-    mdx1Compat: {
-      // HTML comments are a syntax error in MDX 2+ without this. Docs synced
-      // from electron/electron have theirs converted to MDX comments by the
-      // pre-build md-fixers, so this is only needed until blog posts (e.g.
-      // `<!--truncate-->`) move to MDX comments too
-      comments: true,
-    },
   },
   themes: ['@docusaurus/theme-mermaid'],
   i18n: {

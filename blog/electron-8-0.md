@@ -21,7 +21,7 @@ The Electron team is excited to announce the release of Electron 8.0.0! You can 
 
 See the [8.0.0 release notes](https://github.com/electron/electron/releases/tag/v8.0.0) for a full list of new features and changes.
 
-<!--truncate-->
+{/* truncate */}
 
 ## Stack Changes
 

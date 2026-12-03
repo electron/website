@@ -22,7 +22,7 @@ We can't wait to see what you build with them! Continue reading for details abou
 
 See the [11.0.0 release notes](https://github.com/electron/electron/releases/tag/v11.0.0) for a full list of new features and changes.
 
-<!--truncate-->
+{/* truncate */}
 
 ## Stack Changes
 

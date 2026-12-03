@@ -22,7 +22,7 @@ The Electron team is excited to announce the release of Electron 9.0.0! You can 
 
 See the [9.0.0 release notes](https://github.com/electron/electron/releases/tag/v9.0.0) for a full list of new features and changes.
 
-<!--truncate-->
+{/* truncate */}
 
 ## Stack Changes
 

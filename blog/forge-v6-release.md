@@ -160,7 +160,7 @@ If you want to give any feedback on the Forge docs at https://electronforge.io, 
 GitBook instance synced to the
 [electron-forge/electron-forge-docs](https://github.com/electron-forge/electron-forge-docs) repo.
 
-<!-- links -->
+{/* links */}
 
 [getting started]: https://www.electronforge.io/
 [import documentation]: https://www.electronforge.io/import-existing-project

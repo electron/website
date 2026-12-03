@@ -17,7 +17,7 @@ Since 2020, December has been a time for project maintainers to take a breather 
 
 That said, a month-long pause like this one is only achievable when an open-source project is in a healthy state—we’d like to thank all maintainers and external contributors for all of their continued efforts to keep the project moving. ❤️
 
-<!--truncate-->
+{/* truncate */}
 
 ## 2025 in review
 

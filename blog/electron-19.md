@@ -18,7 +18,7 @@ The Electron team is excited to announce the release of Electron 19.0.0! You can
 
 The project is returning to its earlier policy of supporting the latest three major versions. [See our versioning document](https://www.electronjs.org/docs/latest/tutorial/electron-versioning) for more detailed information about Electron versioning and support. This had temporarily been four major versions to help users adjust to the new release cadence that began in Electron 15. You can read the [full details here](https://www.electronjs.org/blog/8-week-cadence).
 
-<!--truncate-->
+{/* truncate */}
 
 ## Stack Changes
 

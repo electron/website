@@ -14,7 +14,7 @@ The Electron team is excited to announce the release of Electron 27.0.0! You can
 
 If you have any feedback, please share it with us on [Twitter](https://twitter.com/electronjs) or [Mastodon](https://social.lfx.dev/@electronjs), or join our community [Discord](https://discord.com/invite/electronjs)! Bugs and feature requests can be reported in Electron's [issue tracker](https://github.com/electron/electron/issues).
 
-<!--truncate-->
+{/* truncate */}
 
 ## Stack Changes
 

@@ -34,7 +34,7 @@ support date follows the extended support dates from both Chromium and Microsoft
 - Added `protocol.handle`, which replaces and deprecates `protocol.{register,intercept}{String,Buffer,Stream,Http,File}Protocol`. [#36674](https://github.com/electron/electron/pull/36674)
 - Extended support for Electron 22, in order to match Chromium and Microsoft's Windows 7/8/8.1 deprecation plan. See additional details at the end of this blog post.
 
-<!--truncate-->
+{/* truncate */}
 
 ## Stack Changes
 
