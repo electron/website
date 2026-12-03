@@ -10,7 +10,7 @@ Electron 21 and later will have the V8 Memory Cage enabled, with implications fo
 
 ---
 
-:::info Update (2022/11/01)
+:::info[Update (2022/11/01)]
 
 To track ongoing discussion about native module usage in Electron 21+, see [electron/electron#35801](https://github.com/electron/electron/issues/35801).
 

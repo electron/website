@@ -105,7 +105,7 @@ For more guidance on your proposal, we recommend you follow
 
 Applications open on **March 24th, 2025** and close on **April 8th, 2025**.
 
-:::info Past project proposals
+:::info[Past project proposals]
 
 📚 For GSoC 2024, [@piotrpdev](https://github.com/piotrpdev),
 worked on adding API History to the Electron core documentation. To see what Piotr worked on during

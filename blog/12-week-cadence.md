@@ -6,7 +6,7 @@ slug: 12-week-cadence
 tags: [news, release]
 ---
 
-:::info ⚡️ Update (2021-07-14): We're going even faster!
+:::info[⚡️ Update (2021-07-14): We're going even faster!]
 
 In Q3 2021, the Chrome team [increased their release cadence](https://blog.chromium.org/2021/03/speeding-up-release-cycle.html)
 from every 6 weeks to every 4 weeks. Electron's releases have followed suit.

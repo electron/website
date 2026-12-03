@@ -55,6 +55,11 @@ const config: Config = {
     : [],
   markdown: {
     mermaid: true,
+    mdx1Compat: {
+      // Docs synced from electron/electron (and blog posts' `<!--truncate-->`)
+      // use HTML comments, which are a syntax error in MDX 2+ without this
+      comments: true,
+    },
   },
   themes: ['@docusaurus/theme-mermaid'],
   i18n: {
@@ -375,6 +380,7 @@ const config: Config = {
     },
     v4: {
       removeLegacyPostBuildHeadAttribute: true,
+      mdx1CompatDisabledByDefault: true,
       // FIXME: enabling this change breaks compilation
       useCssCascadeLayers: false,
     },

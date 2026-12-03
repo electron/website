@@ -30,7 +30,7 @@ Highlight features include:
 - ⚙️ Native Node.js module support
 - 🔌 Extensible JavaScript plugin API
 
-:::info Further reading
+:::info[Further reading]
 
 Visit the [Why Electron Forge] explainer document to learn more about Forge's philosophy and architecture.
 
@@ -44,7 +44,7 @@ From v1 to v5, Electron Forge was based on the now-discontinued [`electron-compi
 
 In the past few years, Forge `v6.0.0-beta` has achieved feature parity with v5 and code churn has slowed down dramatically, making the tool ready for general adoption.
 
-:::caution Don't install the wrong package
+:::caution[Don't install the wrong package]
 
 For versions 5 and below, Electron Forge was published to the `electron-forge` package on npm.
 Starting with the v6 rewrite, Forge is instead structured as a monorepo project with many smaller
@@ -91,7 +91,7 @@ The script will create an Electron project in the `my-app` folder with completel
 
 For more info, see the [Getting Started] guide in the Forge docs.
 
-:::info First-class webpack support
+:::info[First-class webpack support]
 
 The above snippet uses Forge's [Webpack Template], which we recommend as a starting point for new Electron projects. This template is built around the [`@electron-forge/plugin-webpack`](https://www.electronforge.io/config/plugins/webpack) plugin, which integrates webpack with Electron Forge in a few ways, including:
 
