@@ -9,14 +9,16 @@ files: [
     },
     # Docs Markdown files
     {
-      source: '/docs/**/*',
+      source: '/docs/**/*.md',
       translation: '/i18n/%two_letters_code%/docusaurus-plugin-content-docs/current/**/%original_file_name%',
       # CLAUDE.md is guidance for AI coding agents, not documentation to translate
-      ignore: ['/docs/**/fiddles', '/docs/**/images', '/docs/**/CLAUDE.md'],
+      ignore: ['/docs/**/fiddles', '/docs/**/CLAUDE.md'],
+      type: 'mdx_v2', # Force parsing as MDX for better feature support
     },
     # Blog Markdown files
     {
-      source: '/blog/**/*',
+      source: '/blog/**/*.md',
       translation: '/i18n/%two_letters_code%/docusaurus-plugin-content-blog/**/%original_file_name%',
+      type: 'mdx_v2', # Force parsing as MDX for better feature support
     },
   ]
