@@ -5,7 +5,7 @@ import { toString } from 'mdast-util-to-string';
 import { remark } from 'remark';
 import remarkGfm from 'remark-gfm';
 
-import type { BlockContent, DefinitionContent } from 'mdast';
+import type { BlockContent, DefinitionContent, Nodes } from 'mdast';
 
 /*
   To make `/docs/latest` have content we need to set the
@@ -63,6 +63,20 @@ const isImageOnly = (node: BlockContent | DefinitionContent) =>
   );
 
 /**
+ * Like `toString`, but keeps a space where a hard line break or a paragraph
+ * boundary separates words
+ * @param node
+ */
+const toText = (node: Nodes): string => {
+  if (node.type === 'break') return ' ';
+  if ('children' in node) {
+    const separator = node.type === 'blockquote' ? ' ' : '';
+    return node.children.map((child) => toText(child)).join(separator);
+  }
+  return toString(node);
+};
+
+/**
  * Returns the first paragraph of the content as plain text (links and inline
  * code reduced to their text), skipping headings, lists, code blocks, images
  * and GitHub alerts. A blockquote counts as a paragraph, as API pages put their
@@ -78,7 +92,7 @@ export const getDescriptionFromContent = (content: string) => {
       !isAlert(node) &&
       !isImageOnly(node)
     ) {
-      const text = toString(node).replace(/\s+/g, ' ').trim();
+      const text = toText(node).replace(/\s+/g, ' ').trim();
       if (text.length > 0) {
         return text;
       }
@@ -93,7 +107,7 @@ export const getDescriptionFromContent = (content: string) => {
  * @param content
  * @param filepath
  */
-const addFrontMatter = (content: string, filepath: string) => {
+export const addFrontMatter = (content: string, filepath: string) => {
   if (content.startsWith('---')) {
     return content;
   }
@@ -124,7 +138,7 @@ const addFrontMatter = (content: string, filepath: string) => {
 
   const mdWithFrontmatter = `---
 title: "${title}"
-description: "${description.replace(/"/g, '\\"')}"
+description: ${JSON.stringify(description)}
 slug: ${slug}
 hide_title: false
 ---

@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { getDescriptionFromContent } from './add-frontmatter.ts';
+import { DEFAULT_PARSE_FRONT_MATTER } from '@docusaurus/utils';
+
+import {
+  addFrontMatter,
+  getDescriptionFromContent,
+} from './add-frontmatter.ts';
 
 const md = (...lines: string[]) => lines.join('\n') + '\n';
 
@@ -77,6 +82,19 @@ describe('getDescriptionFromContent', () => {
     );
   });
 
+  it('keeps words apart across hard line breaks and paragraphs', () => {
+    assert.equal(
+      getDescriptionFromContent(md('# Title', '', 'line one\\', 'line two')),
+      'line one line two',
+    );
+    assert.equal(
+      getDescriptionFromContent(
+        md('# Title', '', '> First.', '>', '> Second.'),
+      ),
+      'First. Second.',
+    );
+  });
+
   it('skips headings, lists, code, HTML comments and image-only paragraphs', () => {
     assert.equal(
       getDescriptionFromContent(
@@ -109,5 +127,21 @@ describe('getDescriptionFromContent', () => {
 
   it('returns an empty string when there is no paragraph', () => {
     assert.equal(getDescriptionFromContent(md('# Title', '', '* Item')), '');
+  });
+});
+
+describe('addFrontMatter', () => {
+  it('writes descriptions that parse back unchanged', async () => {
+    const description = String.raw`Use C:\path\to "quoted" \n text`;
+    const content = addFrontMatter(
+      md('# Title', '', description.replace(/\\/g, '\\\\')),
+      'docs/latest/api/title.md',
+    );
+    const { frontMatter } = await DEFAULT_PARSE_FRONT_MATTER({
+      filePath: 'docs/latest/api/title.md',
+      fileContent: content,
+    });
+    assert.equal(frontMatter.description, description);
+    assert.equal(frontMatter.title, 'Title');
   });
 });
