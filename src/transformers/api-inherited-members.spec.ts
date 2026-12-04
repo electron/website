@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, it, mock } from 'node:test';
 
+import { createSlugger } from '@docusaurus/utils';
 import { ElectronVersions } from '@electron/fiddle-core';
 import { toHtml } from 'hast-util-to-html';
 import type { Heading, Root, RootContent } from 'mdast';
@@ -11,6 +12,7 @@ import { toHast } from 'mdast-util-to-hast';
 import { toString } from 'mdast-util-to-string';
 import { remark } from 'remark';
 import remarkGfm from 'remark-gfm';
+import { visitParents } from 'unist-util-visit-parents';
 
 import apiInheritedMembers, {
   INHERITED_FROM_CLASS,
@@ -131,6 +133,36 @@ function noteNodeAfter(tree: Root, heading: Heading): RootContent {
 
 function noteAfter(tree: Root, heading: Heading): string {
   return toString(noteNodeAfter(tree, heading));
+}
+
+/** The URL of the link in the "Inherited from" note after `heading`. */
+function noteLinkAfter(tree: Root, heading: Heading): string {
+  const [url] = linkUrls({
+    type: 'root',
+    children: [noteNodeAfter(tree, heading)],
+  });
+  return url;
+}
+
+/** `[heading text, note link]` for every injected heading in `tree`. */
+function noteLinks(tree: Root): [string, string][] {
+  return injectedHeadings(tree).map((heading) => [
+    toString(heading),
+    noteLinkAfter(tree, heading),
+  ]);
+}
+
+/**
+ * Heading texts by id, as Docusaurus assigns the ids on the page of `tree`
+ * (with its own slugger, which suffixes repeated ids).
+ */
+function docusaurusHeadingIds(tree: Root): Map<string, string> {
+  const slugger = createSlugger();
+  const ids = new Map<string, string>();
+  visitParents(tree, 'heading', (heading: Heading) => {
+    ids.set(slugger.slug(toString(heading)), toString(heading).trim());
+  });
+  return ids;
 }
 
 function classSections(tree: Root): string[] {
@@ -354,6 +386,31 @@ describe('api-inherited-members', () => {
           );
         });
 
+        it('links every note to the member heading on the providing page', () => {
+          for (const heading of injectedHeadings(tree)) {
+            const text = toString(heading).trim();
+            const provider = noteAfter(tree, heading).replace(
+              'Inherited from ',
+              '',
+            );
+            const ancestor = ancestors.find(
+              ({ className }) => className === provider,
+            );
+            const [file, id] = noteLinkAfter(tree, heading).split('#');
+            assert.equal(
+              file,
+              `${provider.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()}.md`,
+              text,
+            );
+            const target = docusaurusHeadingIds(ancestor.tree).get(id);
+            assert.ok(target !== undefined, `${text}: #${id} on ${file}`);
+            const section = text.startsWith('Event:')
+              ? 'Instance Events'
+              : 'Instance Methods';
+            assert.equal(keyOf(section, target), keyOf(section, text), text);
+          }
+        });
+
         it('rewrites inherited headings to the child class and receiver', () => {
           const receiver = receiverOf(before);
           for (const heading of injectedHeadings(tree)) {
@@ -500,13 +557,25 @@ Emitted when the window is going to be closed.
       ]);
     });
 
-    it('links an "Inherited from" note to the parent page', () => {
+    it('links an "Inherited from" note to the member on the parent page', () => {
       for (const heading of injectedHeadings(tree)) {
-        const note = noteNodeAfter(tree, heading);
-        assert.equal(toString(note), 'Inherited from BaseWindow');
-        const [link] = linkUrls({ type: 'root', children: [note] });
-        assert.equal(link, 'base-window.md');
+        assert.equal(noteAfter(tree, heading), 'Inherited from BaseWindow');
       }
+      // The anchors are those of the parent page's own headings, not of the
+      // headings rewritten for the child
+      assert.deepEqual(noteLinks(tree), [
+        [
+          "Event: 'persisted-state-restored'",
+          'base-window.md#event-persisted-state-restored',
+        ],
+        [
+          'BrowserWindow.clearPersistedState(name)',
+          'base-window.md#basewindowclearpersistedstatename',
+        ],
+        ['win.contentView', 'base-window.md#wincontentview'],
+        ['win.setContentView(view)', 'base-window.md#winsetcontentviewview'],
+        ['win.getContentView()', 'base-window.md#wingetcontentview'],
+      ]);
     });
 
     it('renders an "Inherited from" note as a linked pill in HTML', async () => {
@@ -517,10 +586,12 @@ Emitted when the window is going to be closed.
       assert.ok(headings.length > 0);
       for (const heading of headings) {
         const note = noteNodeAfter(labelled, heading);
+        const href = noteLinkAfter(labelled, heading);
+        assert.match(href, /^base-window\.md#[a-z-]+$/);
         assert.equal(
           toHtml(toHast(note)),
           `<p class="${INHERITED_FROM_CLASS}"><span class="badge badge--secondary ${INHERITED_FROM_CLASS}__badge">` +
-            'Inherited from <a href="base-window.md"><code>BaseWindow</code></a>' +
+            `Inherited from <a href="${href}"><code>BaseWindow</code></a>` +
             '</span></p>',
         );
       }
@@ -533,7 +604,7 @@ Emitted when the window is going to be closed.
         remark()
           .data('settings', { emphasis: '_' })
           .stringify({ type: 'root', children: [note] }),
-        '_Inherited from [`BaseWindow`](base-window.md)_\n',
+        '_Inherited from [`BaseWindow`](base-window.md#event-persisted-state-restored)_\n',
       );
     });
 
@@ -655,6 +726,18 @@ Sets the image.
         'image.getBounds()',
       ]);
       assert.ok(!injectedTexts(imageView).some((t) => t.startsWith('view.')));
+    });
+
+    it('links notes to the parent page anchors, not the rewritten ones', () => {
+      assert.deepEqual(noteLinks(imageView), [
+        ["Event: 'bounds-changed'", 'view.md#event-bounds-changed'],
+        ['image.children Readonly', 'view.md#viewchildren-readonly'],
+        [
+          'image.addChildView(view[, index])',
+          'view.md#viewaddchildviewview-index',
+        ],
+        ['image.getBounds()', 'view.md#viewgetbounds'],
+      ]);
     });
 
     it('rewrites same-page member anchors, linking others to the parent', () => {
@@ -1072,13 +1155,16 @@ See [spinning](#spinning-gadgets).
 
     for (const [name, tree] of Object.entries(pages)) {
       it(`links "Inherited from" notes to the sibling doc (${name})`, () => {
-        const headings = injectedHeadings(tree);
-        assert.ok(headings.length > 0);
-        for (const heading of headings) {
-          const note = noteNodeAfter(tree, heading);
-          const [link] = linkUrls({ type: 'root', children: [note] });
-          assert.equal(link, 'view.md');
+        const links = new Map(noteLinks(tree));
+        assert.ok(links.size > 0);
+        const viewIds = docusaurusHeadingIds(
+          parseFile(path.join(API_DIR, 'view.md')),
+        );
+        for (const link of links.values()) {
+          assert.match(link, /^view\.md#[\w-]+$/);
+          assert.ok(viewIds.has(link.slice('view.md#'.length)), link);
         }
+        assert.equal(links.get('image.getBounds()'), 'view.md#viewgetbounds');
       });
 
       it(`sends no parent link to GitHub (${name})`, () => {
@@ -1092,6 +1178,48 @@ See [spinning](#spinning-gadgets).
       const urls = linkUrls(tree);
       assert.ok(urls.includes('gadget.md#spinning-gadgets'), urls.join(', '));
       assert.ok(!urls.some((url) => url.startsWith(github)), urls.join(', '));
+    });
+  });
+
+  describe('repeated headings on the parent page (synthetic docs)', () => {
+    it('links to the suffixed id Docusaurus gives a repeated heading', async () => {
+      const gadget = `# Gadget
+
+## Event: 'spin'
+
+## \`gadget.spin()\`
+
+## \`gadget.spin()\`
+
+## Class: Gadget
+
+### Instance Events
+
+#### Event: 'spin'
+
+### Instance Methods
+
+#### \`gadget.spin()\`
+`;
+      const dir = writeFixtures({
+        'gadget.md': gadget,
+        'gizmo.md': `# Gizmo
+
+## Class: Gizmo extends \`Gadget\`
+
+### Instance Methods
+
+#### \`gizmo.own()\`
+`,
+      });
+      const tree = await transform(path.join(dir, 'gizmo.md'));
+      assert.deepEqual(noteLinks(tree), [
+        ["Event: 'spin'", 'gadget.md#event-spin-1'],
+        ['gizmo.spin()', 'gadget.md#gadgetspin-2'],
+      ]);
+      const ids = docusaurusHeadingIds(parse(gadget));
+      assert.equal(ids.get('event-spin-1'), "Event: 'spin'");
+      assert.equal(ids.get('gadgetspin-2'), 'gadget.spin()');
     });
   });
 
@@ -1243,6 +1371,17 @@ Not part of the class.
         ["Event: 'shared'", 'Inherited from GrandParent'],
         ["Event: 'ancient'", 'Inherited from GrandParent'],
         ['child.ancient(arg)', 'Inherited from GrandParent'],
+      ]);
+    });
+
+    it('links each note to the member on the page that declares it', () => {
+      // Members of GrandParent reach TheChild through TheParent, but link to
+      // GrandParent's page
+      assert.deepEqual(noteLinks(tree), [
+        ['TheChild.create()', 'the-parent.md#theparentcreate'],
+        ["Event: 'shared'", 'grand-parent.md#event-shared'],
+        ["Event: 'ancient'", 'grand-parent.md#event-ancient'],
+        ['child.ancient(arg)', 'grand-parent.md#gpancientarg'],
       ]);
     });
 

@@ -4,10 +4,12 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 
+import { createSlugger } from '@docusaurus/utils';
 import type { Heading, Root } from 'mdast';
 import { toString } from 'mdast-util-to-string';
 import { remark } from 'remark';
 import remarkGfm from 'remark-gfm';
+import { visitParents } from 'unist-util-visit-parents';
 
 import apiInheritedMembers, {
   INHERITED_MEMBER_CLASS,
@@ -83,7 +85,7 @@ title: "ImageView"
 
 #### Event: 'bounds-changed'
 
-_Inherited from [\`View\`](view.md)_
+_Inherited from [\`View\`](view.md#event-bounds-changed)_
 
 Emitted when the bounds change. See [\`view.getBounds()\`](#imagegetbounds).
 
@@ -95,13 +97,13 @@ Emitted when the bounds change. See [\`view.getBounds()\`](#imagegetbounds).
 
 #### \`image.getBounds()\`
 
-_Inherited from [\`View\`](view.md)_
+_Inherited from [\`View\`](view.md#viewgetbounds)_
 
 Returns [\`Rectangle\`][rectangle] - The bounds of this View.
 
 #### \`image.setVisible(visible)\`
 
-_Inherited from [\`View\`](view.md)_
+_Inherited from [\`View\`](view.md#viewsetvisiblevisible)_
 
 * \`visible\` boolean - If false, the view will be hidden.
 
@@ -266,12 +268,49 @@ describe('markdown-output', () => {
           .parse(published.replace(FRONTMATTER, ''));
         assert.deepEqual(headings(tree), headings(transformed), name);
         assert.equal(
-          published.match(/^_Inherited from \[`\w+`\]\([\w-]+\.md\)_$/gm)
+          published.match(/^_Inherited from \[`\w+`\]\([\w-]+\.md#[\w-]+\)_$/gm)
             ?.length,
           injected.length,
           name,
         );
       }
+    });
+
+    it('links each note to a heading on the providing page', () => {
+      const ids = new Map<string, Set<string>>();
+      /** Heading ids of `file`, as Docusaurus assigns them on its page */
+      const idsOf = (file: string) => {
+        if (!ids.has(file)) {
+          const slugger = createSlugger();
+          const set = new Set<string>();
+          const tree = remark()
+            .use(remarkGfm)
+            .parse(
+              fs
+                .readFileSync(path.join(API_DIR, file), 'utf-8')
+                .replace(FRONTMATTER, ''),
+            );
+          visitParents(tree, 'heading', (heading: Heading) => {
+            set.add(slugger.slug(toString(heading)));
+          });
+          ids.set(file, set);
+        }
+        return ids.get(file);
+      };
+      let notes = 0;
+      for (const filePath of files) {
+        const published = inheritedMembersMarkdown(filePath) ?? '';
+        for (const [, file, id] of published.matchAll(
+          /^_Inherited from \[`\w+`\]\(([\w-]+\.md)#([\w-]+)\)_$/gm,
+        )) {
+          notes++;
+          assert.ok(
+            idsOf(file).has(id),
+            `${path.basename(filePath)}: ${file}#${id}`,
+          );
+        }
+      }
+      assert.ok(notes > 0);
     });
   });
 });

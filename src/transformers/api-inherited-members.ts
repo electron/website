@@ -89,6 +89,11 @@ interface Member {
   key: string;
   heading: Heading;
   body: RootContent[];
+  /**
+   * Id of the member heading on its own page, set for ancestor members only,
+   * e.g. `wincontentview` on `base-window.md`
+   */
+  anchor?: string;
 }
 
 interface ClassInfo {
@@ -273,6 +278,10 @@ function loadAncestorDoc(
     const info = findClassInfo(tree, className);
     if (info) {
       doc = { ...readClassDoc(tree, info), filePath };
+      const ids = headingIds(tree);
+      for (const member of [...doc.sections.values()].flat()) {
+        member.anchor = ids.get(member.heading);
+      }
     }
   }
 
@@ -353,6 +362,28 @@ function slug(heading: Heading): string {
 }
 
 /**
+ * The ids of every heading in `tree`, in document order, as Docusaurus
+ * assigns them on that page: github-slugger suffixes a repeated id with
+ * `-1`, `-2`, and so on.
+ */
+function headingIds(tree: Root): Map<Heading, string> {
+  const ids = new Map<Heading, string>();
+  const occurrences = new Map<string, number>();
+  visitParents(tree, 'heading', (heading: Heading) => {
+    const base = slug(heading);
+    let id = base;
+    while (occurrences.has(id)) {
+      const count = occurrences.get(base) + 1;
+      occurrences.set(base, count);
+      id = `${base}-${count}`;
+    }
+    occurrences.set(id, 0);
+    ids.set(heading, id);
+  });
+  return ids;
+}
+
+/**
  * Points the same-page links and link definitions in nodes injected from
  * `ancestor` at a heading in `anchors` (the ids of the child page's member
  * headings). A member anchor is rewritten from the ancestor's class name or
@@ -396,13 +427,15 @@ function pageLink(ancestor: AncestorDoc): string {
 }
 
 /**
- * The "_Inherited from [`BaseWindow`](base-window.md)_" note under an injected
- * member. On the HTML page the emphasis renders as a pill (Infima's `badge`,
- * styled by `.api-inherited-from__badge` in `src/css/theme/details.css`)
- * rather than as italic prose. Markdown serialization ignores `data`, so the
- * published `index.md` copies keep the plain emphasis form.
+ * The "_Inherited from [`BaseWindow`](base-window.md#wincontentview)_" note
+ * under an injected member, linking to the member's heading on the page of
+ * the ancestor that declares it. On the HTML page the emphasis renders as a
+ * pill (Infima's `badge`, styled by `.api-inherited-from__badge` in
+ * `src/css/theme/details.css`) rather than as italic prose. Markdown
+ * serialization ignores `data`, so the published `index.md` copies keep the
+ * plain emphasis form.
  */
-function inheritedFromNote(ancestor: AncestorDoc): Paragraph {
+function inheritedFromNote(ancestor: AncestorDoc, member: Member): Paragraph {
   return {
     type: 'paragraph',
     data: { hProperties: { className: [INHERITED_FROM_CLASS] } },
@@ -423,7 +456,9 @@ function inheritedFromNote(ancestor: AncestorDoc): Paragraph {
           { type: 'text', value: 'Inherited from ' },
           {
             type: 'link',
-            url: pageLink(ancestor),
+            url: member.anchor
+              ? `${pageLink(ancestor)}#${member.anchor}`
+              : pageLink(ancestor),
             children: [{ type: 'inlineCode', value: ancestor.className }],
           },
         ],
@@ -473,7 +508,7 @@ function buildInjectedMember(
 
   // Keep the API history block directly after the heading, then the note
   const noteIndex = isApiHistoryBlock(body[0]) ? 1 : 0;
-  body.splice(noteIndex, 0, inheritedFromNote(ancestor));
+  body.splice(noteIndex, 0, inheritedFromNote(ancestor, member));
 
   return [heading, ...body];
 }
