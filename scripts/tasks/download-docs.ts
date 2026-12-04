@@ -41,6 +41,15 @@ interface Entry {
 }
 
 /**
+ * Files in Electron's `docs/` folder that are not documentation, matched
+ * against the path relative to `docs/` at any depth:
+ * - `README.md`, indexes for browsing the docs on GitHub
+ * - `AGENTS.md`/`CLAUDE.md`, instructions for AI coding agents
+ * - dotfiles, tooling config like `.oxfmtrc.json` and `fiddles/.eslintrc.json`
+ */
+const IGNORED_FILES = /(^|[/\\])(AGENTS\.md|CLAUDE\.md|README\.md|\.[^/\\]*)$/;
+
+/**
  * Saves the file on disk creating the necessary folders
  * @param files Array of page entries
  * @param destination Destination path on disk
@@ -52,6 +61,10 @@ const saveContents = async (files: Entry[], destination: string) => {
 
     // These are files we do not need to copy
     if (finalPath === '') {
+      continue;
+    }
+
+    if (IGNORED_FILES.test(relativeFilePath)) {
       continue;
     }
 
