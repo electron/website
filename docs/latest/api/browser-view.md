@@ -1,6 +1,6 @@
 ---
 title: "BrowserView"
-description: "YAML history deprecated: - pr-url: https://github.com/electron/electron/pull/35658 breaking-changes-header: deprecated-browserview"
+description: "A BrowserView can be used to embed additional web content into a BrowserWindow. It is like a child window, except that it is positioned relative to its owning window. It is meant to be an alternative to the webview tag."
 slug: browser-view
 hide_title: false
 ---

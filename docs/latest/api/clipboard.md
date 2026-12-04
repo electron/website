@@ -1,6 +1,6 @@
 ---
 title: "clipboard"
-description: "YAML history deprecated: - pr-url: https://github.com/electron/electron/pull/48877 description: \"Using the clipboard API directly in the renderer process is deprecated.\" breaking-changes-header: deprecated-clipboard-api-access-from-renderer-processes"
+description: "Perform copy and paste operations on the system clipboard."
 slug: clipboard
 hide_title: false
 ---

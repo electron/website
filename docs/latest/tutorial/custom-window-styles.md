@@ -1,6 +1,6 @@
 ---
 title: "Custom Window Styles"
-description: "!Frameless Window"
+description: "A frameless window removes all chrome applied by the OS, including window controls."
 slug: custom-window-styles
 hide_title: false
 ---
