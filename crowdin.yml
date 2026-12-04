@@ -21,4 +21,9 @@ files: [
       translation: '/i18n/%two_letters_code%/docusaurus-plugin-content-blog/**/%original_file_name%',
       type: 'mdx_v2', # Force parsing as MDX for better feature support
     },
+    # Blog tags (labels and descriptions)
+    {
+      source: '/blog/tags.yml',
+      translation: '/i18n/%two_letters_code%/docusaurus-plugin-content-blog/%original_file_name%',
+    },
   ]
