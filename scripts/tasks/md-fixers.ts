@@ -51,10 +51,15 @@ const newLineOnAdmonition = (line: string) => {
  * MDX requires </details> tag to be on its own line for some reason.
  * @param line
  */
-const newLineOnDetails = (line: string) => {
-  if (line.trim().endsWith(' </details>')) {
-    const restOfContent = line.trim().split(' </details>')[0];
-    return `${restOfContent}\n</details>`;
+export const newLineOnDetails = (line: string) => {
+  // Keep any blockquote prefix (e.g. `> ` or `> > `) on both lines
+  // so the closing tag stays inside the blockquote
+  const quotePrefix = line.match(/^\s*>[>\s]*/)?.[0] ?? '';
+  const content = line.slice(quotePrefix.length).trim();
+
+  if (content.endsWith(' </details>')) {
+    const restOfContent = content.split(' </details>')[0];
+    return `${quotePrefix}${restOfContent}\n${quotePrefix}</details>`;
   }
 
   return line;
