@@ -1,6 +1,6 @@
 ---
 title: "TouchBar"
-description: "!WARNING]  Electron's built-in classes cannot be subclassed in user code.  For more information, see [the FAQ."
+description: "Create TouchBar layouts for native macOS applications"
 slug: touch-bar
 hide_title: false
 ---
