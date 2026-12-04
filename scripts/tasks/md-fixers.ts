@@ -49,15 +49,44 @@ const newLineOnAdmonition = (line: string) => {
 
 /**
  * MDX requires </details> tag to be on its own line for some reason.
+ *
+ * The split-off `</details>` takes the prefix (indentation plus any `>`
+ * blockquote markers) of the line that opened the matching `<details>`, so it
+ * closes in the same container it was opened in. `openers` is the stack of
+ * those prefixes and must be shared across the lines of one document.
+ * Without a tracked opener, only a blockquote prefix is kept.
  * @param line
+ * @param openers
  */
-const newLineOnDetails = (line: string) => {
-  if (line.trim().endsWith(' </details>')) {
-    const restOfContent = line.trim().split(' </details>')[0];
-    return `${restOfContent}\n</details>`;
+export const newLineOnDetails = (line: string, openers: string[] = []) => {
+  const prefix = line.match(/^[ \t]*(?:>[>\s]*)?/)?.[0] ?? '';
+  const content = line.slice(prefix.length).trim();
+
+  if (/^<details[\s>]/.test(content)) {
+    openers.push(prefix);
   }
 
-  return line;
+  if (!content.endsWith('</details>')) {
+    return line;
+  }
+
+  const openerPrefix = openers.pop();
+
+  if (content === '</details>' || !content.endsWith(' </details>')) {
+    return line;
+  }
+
+  const restOfContent = content.split(' </details>')[0];
+
+  if (openerPrefix === undefined) {
+    // Keep any blockquote prefix (e.g. `> ` or `> > `) on both lines
+    // so the closing tag stays inside the blockquote
+    const quotePrefix = line.match(/^\s*>[>\s]*/)?.[0] ?? '';
+    const quoteContent = line.slice(quotePrefix.length).trim();
+    return `${quotePrefix}${quoteContent.split(' </details>')[0]}\n${quotePrefix}</details>`;
+  }
+
+  return `${prefix}${restOfContent}\n${openerPrefix}</details>`;
 };
 
 /**
@@ -84,11 +113,12 @@ const noUnclosedImageTags = (line: string) => {
 const transform = (doc: string) => {
   const lines = doc.split('\n');
   const newDoc = [];
+  const detailsOpeners: string[] = [];
   const transformers = [
     fiddleTransformer,
     newLineOnHTMLComment,
     newLineOnAdmonition,
-    newLineOnDetails,
+    (line: string) => newLineOnDetails(line, detailsOpeners),
     noUnclosedImageTags,
   ];
 
