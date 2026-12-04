@@ -83,7 +83,10 @@ const start = async () => {
       `Repaired ${logger.green(String(repaired))} API history block(s) (${logger.green(locale)})`,
     );
 
-    // Translated headings get translated IDs, which breaks every link to them
+    // The English sources have explicit heading IDs (see `writeHeadingIds`),
+    // which Crowdin carries over to the translations. Headings that still
+    // lack one (translated before the IDs were added, or dropped by a
+    // translator) would get a translated ID, which breaks every link to them
     // (e.g. `app.md#event-ready`), so give them their English IDs instead
     logger.info(`Using English heading IDs (${logger.green(locale)})`);
     const headingIdResults = await syncHeadingIdsInFolders([

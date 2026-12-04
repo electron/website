@@ -9,6 +9,9 @@ import path from 'node:path';
 import type { Plugin } from '@docusaurus/types';
 import { logger } from '@docusaurus/logger';
 
+/** An explicit heading ID at the end of a heading line */
+const HEADING_ID_REGEX = /^(#{1,6} .*?)[ \t]*\{\/\*\s*#\S+\s*\*\/\}[ \t]*$/gm;
+
 /** Route prefixes to copy markdown files within. */
 const PREFIXES = ['docs/', 'blog/'];
 
@@ -51,9 +54,11 @@ function copyMarkdownForRoute(routePath: string, context: Context): boolean {
   const htmlPath = path.join(outDir, routePath, 'index.html');
   if (!fs.existsSync(htmlPath)) return false;
 
-  // Copy markdown to output directory
+  // Copy markdown to output directory, without the explicit heading IDs that
+  // pre-build writes for translations (`## Heading {/* #heading */}`)
   const outputMdPath = path.join(outDir, routePath, 'index.md');
-  fs.copyFileSync(mdSourcePath, outputMdPath);
+  const content = fs.readFileSync(mdSourcePath, 'utf-8');
+  fs.writeFileSync(outputMdPath, content.replace(HEADING_ID_REGEX, '$1'));
 
   return true;
 }
