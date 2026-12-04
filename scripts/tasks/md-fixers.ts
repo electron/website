@@ -52,9 +52,9 @@ const newLineOnAdmonition = (line: string) => {
  * @param line
  */
 export const newLineOnDetails = (line: string) => {
-  // Keep any blockquote prefix (e.g. `> ` or `> > `) on both lines
-  // so the closing tag stays inside the blockquote
-  const quotePrefix = line.match(/^\s*>[>\s]*/)?.[0] ?? '';
+  // Keep any leading indentation and blockquote prefix (e.g. `  `, `> ` or
+  // `> > `) on both lines so the closing tag stays inside its container
+  const quotePrefix = line.match(/^[ \t]*(?:>[>\s]*)?/)?.[0] ?? '';
   const content = line.slice(quotePrefix.length).trim();
 
   if (content.endsWith(' </details>')) {

@@ -28,6 +28,14 @@ describe('newLineOnDetails', () => {
     );
   });
 
+  it('keeps list indentation on both lines', () => {
+    assert.equal(
+      newLineOnDetails('  Some content </details>'),
+      '  Some content\n  </details>',
+    );
+    assert.equal(newLineOnDetails('  </details>'), '  </details>');
+  });
+
   it('leaves other lines unchanged', () => {
     assert.equal(newLineOnDetails('> Some content'), '> Some content');
     assert.equal(newLineOnDetails('<details>'), '<details>');
