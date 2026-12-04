@@ -21,11 +21,6 @@ interface HeadingInfo {
   /** Where the explicit ID goes, or `undefined` when we can't safely add one */
   insertAt?: number;
   /**
-   * Whether the heading doesn't start its line (e.g. it is in a blockquote),
-   * in which case Docusaurus doesn't escape its `{#id}` for MDX
-   */
-  indented: boolean;
-  /**
    * Whether this is the page title, which Docusaurus builds from the raw
    * heading text (only kept when `removeContentTitle` is off)
    */
@@ -148,7 +143,6 @@ export const getHeadings = (
       id,
       code,
       insertAt,
-      indented: start.column !== 1,
       isContentTitle: heading === contentTitle,
       line: start.line,
     });
@@ -266,12 +260,11 @@ export const syncHeadingIds = (
       );
     }
 
-    // Docusaurus only escapes `{#id}` for MDX on lines starting with `#`, so
-    // escape it ourselves for headings in e.g. a blockquote
-    const prefix = heading.indented ? '\\{' : '{';
+    // The MDX comment syntax, as the classic `{#id}` one isn't valid MDX and
+    // only works through Docusaurus' MDX v1 compatibility, which v4 drops
     insertions.push({
       offset: heading.insertAt,
-      text: ` ${prefix}#${englishId}}`,
+      text: ` {/* #${englishId} */}`,
     });
     ids.add(englishId);
     if (heading.id !== englishId) {

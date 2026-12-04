@@ -30,9 +30,15 @@ describe('getHeadings', () => {
   });
 
   it('reads explicit IDs', () => {
-    const [heading] = getHeadings(md('## Hello {#custom-id}'));
-    assert.equal(heading.id, 'custom-id');
-    assert.equal(heading.explicitId, 'custom-id');
+    for (const heading of [
+      '## Hello {#custom-id}',
+      '## Hello {/* #custom-id */}',
+      '## Hello <!-- #custom-id -->',
+    ]) {
+      const [{ id, explicitId }] = getHeadings(md(heading));
+      assert.equal(id, 'custom-id');
+      assert.equal(explicitId, 'custom-id');
+    }
   });
 
   it('ignores front matter', () => {
@@ -96,13 +102,13 @@ describe('syncHeadingIds', () => {
       md(
         '# app',
         '',
-        '## Événements {#events}',
+        '## Événements {/* #events */}',
         '',
-        "### Événement : 'ready' {#event-ready}",
+        "### Événement : 'ready' {/* #event-ready */}",
         '',
-        '## Méthodes {#methods}',
+        '## Méthodes {/* #methods */}',
         '',
-        '### `app.quit()` {#appquit}',
+        '### `app.quit()` {/* #appquit */}',
       ),
     );
     assert.equal(result.added, 4);
@@ -117,7 +123,7 @@ describe('syncHeadingIds', () => {
     );
     assert.equal(
       result.content,
-      md('# Titre', '', '## Déjà {#kept}', '', '## Autre {#other}'),
+      md('# Titre', '', '## Déjà {#kept}', '', '## Autre {/* #other */}'),
     );
   });
 
@@ -128,7 +134,7 @@ describe('syncHeadingIds', () => {
     );
     assert.equal(
       result.content,
-      md('## Exemple {#example}', '', '## Exemple {#example-1}'),
+      md('## Exemple {/* #example */}', '', '## Exemple {/* #example-1 */}'),
     );
   });
 
@@ -139,9 +145,9 @@ describe('syncHeadingIds', () => {
     assert.equal(syncHeadingIds(once, englishContent).content, once);
   });
 
-  it('escapes the ID of headings that do not start their line', () => {
+  it('adds IDs to headings that do not start their line', () => {
     const result = syncHeadingIds(md('> ## Remarque'), md('> ## Note'));
-    assert.equal(result.content, md('> ## Remarque \\{#note}'));
+    assert.equal(result.content, md('> ## Remarque {/* #note */}'));
   });
 
   it('skips files with a different number of headings', () => {
@@ -168,7 +174,7 @@ describe('syncHeadingIds', () => {
     assert.equal(result.codeMismatches, 1);
     assert.match(
       result.content,
-      /^## `cookies\.set\(détails\)` \{#cookiessetdetails\}$/m,
+      /^## `cookies\.set\(détails\)` \{\/\* #cookiessetdetails \*\/\}$/m,
     );
   });
 
@@ -207,9 +213,9 @@ describe('syncHeadingIds', () => {
       md(
         '# Titre',
         '',
-        '## Intro {#intro}',
+        '## Intro {/* #intro */}',
         '',
-        '# Autre section {#other-section}',
+        '# Autre section {/* #other-section */}',
       ),
     );
   });
@@ -221,7 +227,7 @@ describe('syncHeadingIds', () => {
     );
     assert.equal(
       result.content,
-      md('## Intro {#intro}', '', '# Section {#part}'),
+      md('## Intro {/* #intro */}', '', '# Section {/* #part */}'),
     );
   });
 
@@ -242,9 +248,9 @@ describe('syncHeadingIds', () => {
       md(
         '# Titre du billet',
         '',
-        '## Introduction {#intro}',
+        '## Introduction {/* #intro */}',
         '',
-        '# Ce que cela change {#what-this-means}',
+        '# Ce que cela change {/* #what-this-means */}',
       ),
     );
   });
@@ -348,12 +354,12 @@ describe('syncHeadingIdsInFolders', () => {
     });
     assert.equal(
       await read(path.join(french, 'api', 'app.md')),
-      md("## Événement : 'ready' {#event-ready}"),
+      md("## Événement : 'ready' {/* #event-ready */}"),
     );
     assert.equal(
       await read(path.join(french, 'tutorial', 'intro.md')),
       md(
-        '## Bien démarrer {#getting-started}',
+        '## Bien démarrer {/* #getting-started */}',
         '',
         'Voir [ready](../api/app.md#event-ready) et [sans .md](../api/app#event-ready).',
       ),
