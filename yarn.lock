@@ -2994,6 +2994,35 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@docusaurus/utils@patch:@docusaurus/utils@npm%3A3.10.2#~/.yarn/patches/@docusaurus-utils-npm-3.10.2-bfff755e27.patch":
+  version: 3.10.2
+  resolution: "@docusaurus/utils@patch:@docusaurus/utils@npm%3A3.10.2#~/.yarn/patches/@docusaurus-utils-npm-3.10.2-bfff755e27.patch::version=3.10.2&hash=884e72"
+  dependencies:
+    "@11ty/gray-matter": "npm:^1.0.0"
+    "@docusaurus/logger": "npm:3.10.2"
+    "@docusaurus/types": "npm:3.10.2"
+    "@docusaurus/utils-common": "npm:3.10.2"
+    escape-string-regexp: "npm:^4.0.0"
+    execa: "npm:^5.1.1"
+    file-loader: "npm:^6.2.0"
+    fs-extra: "npm:^11.1.1"
+    github-slugger: "npm:^1.5.0"
+    globby: "npm:^11.1.0"
+    jiti: "npm:^1.20.0"
+    js-yaml: "npm:^4.1.0"
+    lodash: "npm:^4.17.21"
+    micromatch: "npm:^4.0.5"
+    p-queue: "npm:^6.6.2"
+    prompts: "npm:^2.4.2"
+    resolve-pathname: "npm:^3.0.0"
+    tslib: "npm:^2.6.0"
+    url-loader: "npm:^4.1.1"
+    utility-types: "npm:^3.10.0"
+    webpack: "npm:^5.88.1"
+  checksum: 10c0/96164834f3f989e26b75d073a6b39d5a0f5970b7a9856ff008b981d25e3b9900fd77feae27326d60454415f4e3bf7f7d22699dbef39b2e824ebc0cb46c2e76dd
+  languageName: node
+  linkType: hard
+
 "@dsanders11/vscode-markdown-languageservice@npm:^0.3.0":
   version: 0.3.0
   resolution: "@dsanders11/vscode-markdown-languageservice@npm:0.3.0"
