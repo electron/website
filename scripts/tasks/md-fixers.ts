@@ -37,19 +37,6 @@ const newLineOnHTMLComment = (line: string) => {
   return line;
 };
 
-const admonitionTitleRegex =
-  /^((?:> ?)*\s*:{3,}(?:secondary|info|success|danger|note|tip|warning|important|caution)) +(\S.*)$/;
-
-/**
- * MDX 2+ doesn't support the legacy `:::note Title` admonition syntax, which
- * Docusaurus only handles while `markdown.mdx1Compat.admonitions` is enabled.
- * Convert it to the directive label syntax (`:::note[Title]`) instead.
- * @param line
- */
-const admonitionTitleToLabel = (line: string) => {
-  return line.replace(admonitionTitleRegex, '$1[$2]');
-};
-
 /**
  * Crowdin needs extra blank lines surrounding the admonition characters so it doesn't
  * break Docusaurus with the translated content.
@@ -133,7 +120,6 @@ const transform = (doc: string) => {
   const transformers = [
     fiddleTransformer,
     newLineOnHTMLComment,
-    admonitionTitleToLabel,
     newLineOnAdmonition,
     (line: string) => newLineOnDetails(line, detailsOpeners),
     noUnclosedImageTags,
