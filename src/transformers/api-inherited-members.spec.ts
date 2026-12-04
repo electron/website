@@ -5,14 +5,18 @@ import path from 'node:path';
 import { describe, it, mock } from 'node:test';
 
 import { ElectronVersions } from '@electron/fiddle-core';
+import { toHtml } from 'hast-util-to-html';
 import type { Heading, Root, RootContent } from 'mdast';
+import { toHast } from 'mdast-util-to-hast';
 import { toString } from 'mdast-util-to-string';
 import { remark } from 'remark';
 import remarkGfm from 'remark-gfm';
 
 import apiInheritedMembers, {
+  INHERITED_FROM_CLASS,
   INHERITED_MEMBER_CLASS,
 } from './api-inherited-members.ts';
+import apiLabels from './api-labels.ts';
 
 const API_DIR = path.resolve(process.cwd(), 'docs/latest/api');
 const FRONTMATTER = /^---\r?\n[\s\S]*?\r?\n---\r?\n/;
@@ -503,6 +507,34 @@ Emitted when the window is going to be closed.
         const [link] = linkUrls({ type: 'root', children: [note] });
         assert.equal(link, 'base-window.md');
       }
+    });
+
+    it('renders an "Inherited from" note as a linked pill in HTML', async () => {
+      // `api-labels.ts` runs later on the page and also styles emphasis
+      const labelled = structuredClone(tree);
+      await remark().use(apiLabels).run(labelled);
+      const headings = injectedHeadings(labelled);
+      assert.ok(headings.length > 0);
+      for (const heading of headings) {
+        const note = noteNodeAfter(labelled, heading);
+        assert.equal(
+          toHtml(toHast(note)),
+          `<p class="${INHERITED_FROM_CLASS}"><span class="badge badge--secondary ${INHERITED_FROM_CLASS}__badge">` +
+            'Inherited from <a href="base-window.md"><code>BaseWindow</code></a>' +
+            '</span></p>',
+        );
+      }
+    });
+
+    it('keeps an "Inherited from" note plain in Markdown', () => {
+      const [heading] = injectedHeadings(tree);
+      const note = noteNodeAfter(tree, heading);
+      assert.equal(
+        remark()
+          .data('settings', { emphasis: '_' })
+          .stringify({ type: 'root', children: [note] }),
+        '_Inherited from [`BaseWindow`](base-window.md)_\n',
+      );
     });
 
     it('carries the member body after the note', () => {

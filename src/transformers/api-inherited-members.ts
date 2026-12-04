@@ -77,6 +77,9 @@ type SectionName = (typeof SECTIONS)[number];
 /** Class name added to the `hProperties` of every injected member heading. */
 export const INHERITED_MEMBER_CLASS = 'api-inherited-member';
 
+/** Class name of the "Inherited from" note paragraph under an injected member. */
+export const INHERITED_FROM_CLASS = 'api-inherited-from';
+
 const CLASS_HEADING = /^Class:\s+([\w$]+)(?:\s+extends\s+([\w$]+))?\s*$/;
 const EVENT_HEADING = /^Event:\s*'([^']+)'/;
 const RECEIVER_MEMBER = /^([\w$]+)\.([\w$]+)/;
@@ -392,12 +395,30 @@ function pageLink(ancestor: AncestorDoc): string {
   return path.basename(ancestor.filePath);
 }
 
+/**
+ * The "_Inherited from [`BaseWindow`](base-window.md)_" note under an injected
+ * member. On the HTML page the emphasis renders as a pill (Infima's `badge`,
+ * styled by `.api-inherited-from__badge` in `src/css/theme/details.css`)
+ * rather than as italic prose. Markdown serialization ignores `data`, so the
+ * published `index.md` copies keep the plain emphasis form.
+ */
 function inheritedFromNote(ancestor: AncestorDoc): Paragraph {
   return {
     type: 'paragraph',
+    data: { hProperties: { className: [INHERITED_FROM_CLASS] } },
     children: [
       {
         type: 'emphasis',
+        data: {
+          hName: 'span',
+          hProperties: {
+            className: [
+              'badge',
+              'badge--secondary',
+              `${INHERITED_FROM_CLASS}__badge`,
+            ],
+          },
+        },
         children: [
           { type: 'text', value: 'Inherited from ' },
           {
