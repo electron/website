@@ -29,7 +29,7 @@ your terminal.
 > when following this tutorial as you will run into issues when trying to execute the
 > application.
 >
-> <!--https://www.electronforge.io/guides/developing-with-wsl-->
+> {/*https://www.electronforge.io/guides/developing-with-wsl*/}
 
 ### Initializing your npm project
 
@@ -441,7 +441,7 @@ Renderers behave very similarly to regular web pages and have access to the same
 In the next section of the tutorial, we will be learning how to augment the renderer process with
 privileged APIs and how to communicate between processes.
 
-<!-- Links -->
+{/* Links */}
 
 [activate]: ../api/app.md#event-activate-macos
 [app]: ../api/app.md
@@ -466,7 +466,7 @@ privileged APIs and how to communicate between processes.
 [window-all-closed]: ../api/app.md#event-window-all-closed
 [wsl]: https://learn.microsoft.com/en-us/windows/wsl/about#what-is-wsl-2
 
-<!-- Tutorial links -->
+{/* Tutorial links */}
 
 [prerequisites]: tutorial-1-prerequisites.md
 [building your first app]: tutorial-2-first-app.md
