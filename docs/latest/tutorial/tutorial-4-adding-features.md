@@ -53,12 +53,12 @@ For the rest of the tutorial, we will be shifting away from application code
 and giving you a look at how you can get your app from your developer machine
 into end users' hands.
 
-<!-- Link labels -->
+{/* Link labels */}
 
 [github]: https://github.com/electron/website/issues/new
 [how-to]: ./examples.md
 
-<!-- Tutorial links -->
+{/* Tutorial links */}
 
 [prerequisites]: tutorial-1-prerequisites.md
 [building your first app]: tutorial-2-first-app.md

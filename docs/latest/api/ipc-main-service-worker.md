@@ -16,7 +16,7 @@ Process: [Main](../glossary.md#main-process)
 > communicating with service workers. For communicating with web frames,
 > consult the `IpcMain` documentation.
 
-<!-- TODO(samuelmaddock): refactor doc gen to allow generics to reduce duplication -->
+{/* TODO(samuelmaddock): refactor doc gen to allow generics to reduce duplication */}
 
 > [!WARNING]
 > Electron's built-in classes cannot be subclassed in user code.

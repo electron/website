@@ -113,7 +113,7 @@ $ npm -v
 > [`process.versions`][] variable in the main process or preload script. You can also reference
 > [https://releases.electronjs.org/releases.json](https://releases.electronjs.org/releases.json).
 
-<!-- Links -->
+{/* Links */}
 
 [chromium]: https://www.chromium.org/
 [homebrew]: https://brew.sh/
@@ -127,7 +127,7 @@ $ npm -v
 [github desktop]: https://desktop.github.com/
 [visual studio code]: https://code.visualstudio.com/
 
-<!-- Tutorial links -->
+{/* Tutorial links */}
 
 [prerequisites]: tutorial-1-prerequisites.md
 [building your first app]: tutorial-2-first-app.md

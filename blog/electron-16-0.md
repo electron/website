@@ -29,7 +29,7 @@ Additionally, Electron has changed supported versions from latest three versions
 
 See the [16.0.0 release notes](https://github.com/electron/electron/releases/tag/v16.0.0) for a full list of new features and changes.
 
-<!--truncate-->
+{/* truncate */}
 
 ## Stack Changes
 

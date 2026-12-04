@@ -9,7 +9,9 @@ module.exports = {
       shortcut: true,
     },
     'no-angle-brackets': true,
-    'no-curly-braces': true,
+    'no-curly-braces': {
+      allow_mdx_comments: true,
+    },
     'no-alt-text': false,
     'no-newline-in-links': true,
     'no-shortcut-reference-links': false,

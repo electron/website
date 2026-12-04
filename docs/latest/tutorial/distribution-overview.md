@@ -44,7 +44,7 @@ without forcing them to manually download new versions of your application.
 Check out the [Updating Applications][updates] guide for details on implementing automatic updates
 with Electron.
 
-<!-- Link labels -->
+{/* Link labels */}
 
 [application-packaging]: ./application-distribution.md
 [code-signing]: ./code-signing.md

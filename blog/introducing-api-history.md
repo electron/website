@@ -19,7 +19,7 @@ Electron documentation and its functions, classes, etc. in a similar fashion to 
 use of a simple but powerful YAML schema in the API documentation Markdown files
 and displaying it nicely on the Electron documentation website.
 
-<!--truncate-->
+{/* truncate */}
 
 ## Details
 

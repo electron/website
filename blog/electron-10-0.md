@@ -27,7 +27,7 @@ We can't wait to see what you build with them! Continue reading for details abou
 
 See the [10.0.0 release notes](https://github.com/electron/electron/releases/tag/v10.0.0) for a full list of new features and changes.
 
-<!--truncate-->
+{/* truncate */}
 
 ## Stack Changes
 

@@ -201,7 +201,7 @@ information.
 [makers]: https://www.electronforge.io/config/makers
 [forge's icon tutorial]: https://www.electronforge.io/guides/create-and-add-icons
 
-<!-- Tutorial links -->
+{/* Tutorial links */}
 
 [prerequisites]: tutorial-1-prerequisites.md
 [building your first app]: tutorial-2-first-app.md

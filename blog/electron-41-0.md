@@ -51,7 +51,7 @@ The Electron team recently added MSIX auto-updater support according to [RFC #21
 
 This was added in Electron 41 by [#49586](https://github.com/electron/electron/pull/49586) and has also been backported to Electron 39.5.0 ([#49585](https://github.com/electron/electron/pull/49585)) and 40.2.0 ([#49587](https://github.com/electron/electron/pull/49587)).
 
-<!--truncate-->
+{/* truncate */}
 
 ## Stack Changes
 

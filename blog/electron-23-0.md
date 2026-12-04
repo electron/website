@@ -21,7 +21,7 @@ If you have any feedback, please share it with us on Twitter, or join our commun
 
 Electron 23 no longer supports Windows 7/8/8.1. Electron follows the planned Chromium deprecation policy, which will [deprecate Windows 7/8/8.1 , as well as Windows Server 2012 and 2012 R2 support in Chromium 109 (read more here)](https://support.google.com/chrome/thread/185534985/sunsetting-support-for-windows-7-8-8-1-in-early-2023?hl=en).
 
-<!--truncate-->
+{/* truncate */}
 
 ## Stack Changes
 

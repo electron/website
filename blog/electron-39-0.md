@@ -25,7 +25,7 @@ See [the ASAR integrity documentation](https://www.electronjs.org/docs/latest/tu
 
 In related news, [Electron Packager](https://github.com/electron/packager) v19 now enables ASAR by default. [#1841](https://github.com/electron/packager/pull/1841)
 
-<!--truncate-->
+{/* truncate */}
 
 ## Stack Changes
 

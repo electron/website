@@ -34,7 +34,7 @@ menu.popup({
 });
 ```
 
-<!--truncate-->
+{/* truncate */}
 
 ## Stack Changes
 

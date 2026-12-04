@@ -59,7 +59,7 @@ If you suspect you're running into a bug with the `electron` package, please che
 the [GitHub issue tracker][issue-tracker] to see if any existing issues match your
 problem. If not, feel free to fill out our bug report template and submit a new issue.
 
-<!-- Links -->
+{/* Links */}
 
 [tutorial]: tutorial-1-prerequisites.md
 [api documentation]: ../api/app.md

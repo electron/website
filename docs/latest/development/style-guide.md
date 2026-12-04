@@ -56,7 +56,7 @@ folder.
 
 There are a few style guidelines that aren't covered by the linter rules:
 
-<!--TODO(erickzhao): make sure this matches with the lint:markdownlint task-->
+{/*TODO(erickzhao): make sure this matches with the lint:markdownlint task*/}
 * Use `sh` instead of `cmd` in code blocks (due to the syntax highlighter).
 * Keep line lengths between 80 and 100 characters if possible for readability
   purposes.

@@ -19,7 +19,7 @@ Major Linux distributions adopted the modern display protocol years ago, and bot
 
 But a platform migration isn't complete without apps, and a large part of the Linux app ecosystem went through a second Wayland transition last August — well after most distros had changed their defaults. That's when Chromium [turned on Wayland by default](https://chromium-review.googlesource.com/c/chromium/src/+/6819616), bringing Electron and dozens of Linux desktop apps along with it.
 
-<!--truncate-->
+{/* truncate */}
 
 ## The third impact: Electron goes Wayland-native
 

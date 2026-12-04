@@ -375,6 +375,7 @@ const config: Config = {
     },
     v4: {
       removeLegacyPostBuildHeadAttribute: true,
+      mdx1CompatDisabledByDefault: true,
       // FIXME: enabling this change breaks compilation
       useCssCascadeLayers: false,
     },

@@ -1,7 +1,114 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { newLineOnDetails } from './md-fixers.ts';
+import { htmlCommentsToMdx, newLineOnDetails } from './md-fixers.ts';
+
+const md = (...lines: string[]) => lines.join('\n') + '\n';
+
+describe('htmlCommentsToMdx', () => {
+  it('converts single-line comments', () => {
+    assert.equal(
+      htmlCommentsToMdx(md('# Title', '', '<!-- Links -->', '', '[a]: b')),
+      md('# Title', '', '{/* Links */}', '', '[a]: b'),
+    );
+  });
+
+  it('converts multi-line comments', () => {
+    assert.equal(
+      htmlCommentsToMdx(
+        md('<!--', '```YAML history', 'added:', '  - pr-url: x', '```', '-->'),
+      ),
+      md('{/*', '```YAML history', 'added:', '  - pr-url: x', '```', '*/}'),
+    );
+    assert.equal(
+      htmlCommentsToMdx(md('<!-- Note: this', 'continues here. -->')),
+      md('{/* Note: this', 'continues here. */}'),
+    );
+  });
+
+  it('converts inline comments and comments in blockquotes and lists', () => {
+    assert.equal(
+      htmlCommentsToMdx(md('Some <!-- inline --> text <!--more-->')),
+      md('Some {/* inline */} text {/*more*/}'),
+    );
+    assert.equal(
+      htmlCommentsToMdx(md('> <!-- a', '> b -->', '> Text')),
+      md('> {/* a', '> b */}', '> Text'),
+    );
+    assert.equal(
+      htmlCommentsToMdx(md('* Item', '', '  <!-- a -->')),
+      md('* Item', '', '  {/* a */}'),
+    );
+  });
+
+  it('converts comments in raw HTML', () => {
+    assert.equal(
+      htmlCommentsToMdx(md('<div>', '<!-- a -->', '<p>b</p>', '</div>')),
+      md('<div>', '{/* a */}', '<p>b</p>', '</div>'),
+    );
+  });
+
+  it('escapes the end of a JavaScript comment', () => {
+    assert.equal(
+      htmlCommentsToMdx(md('<!-- a */ b -->')),
+      md('{/* a *\\/ b */}'),
+    );
+  });
+
+  it('leaves comments in code alone', () => {
+    const doc = md(
+      '```html',
+      '<!-- Bad -->',
+      '```',
+      '',
+      '`````markdown',
+      '<!--',
+      '```YAML history',
+      'added: []',
+      '```',
+      '-->',
+      '`````',
+      '',
+      '~~~',
+      '<!-- tilde -->',
+      '~~~',
+      '',
+      '* Item',
+      '',
+      '  ```html',
+      '    <!-- indented -->',
+      '  ```',
+      '',
+      'Use `<!-- comment -->` or ``<!-- `a` -->``.',
+    );
+    assert.equal(htmlCommentsToMdx(doc), doc);
+  });
+
+  it('converts indented comments, as MDX has no indented code', () => {
+    assert.equal(
+      htmlCommentsToMdx(md('Text', '', '    <!-- a -->')),
+      md('Text', '', '    {/* a */}'),
+    );
+  });
+
+  it('leaves the frontmatter and other text alone', () => {
+    const doc = md(
+      '---',
+      'description: "<!-- not a comment -->"',
+      '---',
+      '',
+      '* `Dark Mode` --> `dark`',
+      '\\<!-- escaped -->',
+    );
+    assert.equal(htmlCommentsToMdx(doc), doc);
+  });
+
+  it('is idempotent', () => {
+    const doc = md('<!-- a -->', '', 'Text <!-- b */ c -->');
+    const fixed = htmlCommentsToMdx(doc);
+    assert.equal(htmlCommentsToMdx(fixed), fixed);
+  });
+});
 
 const fixLines = (lines: string[]) => {
   const openers: string[] = [];

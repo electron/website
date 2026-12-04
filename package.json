@@ -62,7 +62,7 @@
     "@docusaurus/tsconfig": "3.10.2",
     "@docusaurus/types": "3.10.2",
     "@electron/docs-parser": "^3.0.3",
-    "@electron/lint-roller": "^4.0.0",
+    "@electron/lint-roller": "^4.1.0",
     "@tsconfig/docusaurus": "^2.0.3",
     "@types/adm-zip": "^0.5.5",
     "@types/mdast": "^4.0.4",
