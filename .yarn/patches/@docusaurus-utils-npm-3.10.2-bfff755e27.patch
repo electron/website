@@ -1,0 +1,75 @@
+diff --git a/lib/markdownHeadingIdUtils.js b/lib/markdownHeadingIdUtils.js
+index c7580f32eb1d59c6dd19948da3d448ddca384aa7..9b87f20bced726a0e9c6c24d9745163ce6f3e36b 100644
+--- a/lib/markdownHeadingIdUtils.js
++++ b/lib/markdownHeadingIdUtils.js
+@@ -10,6 +10,40 @@ exports.parseMarkdownHeadingId = parseMarkdownHeadingId;
+ exports.escapeMarkdownHeadingIds = escapeMarkdownHeadingIds;
+ exports.writeMarkdownHeadingId = writeMarkdownHeadingId;
+ const slugger_1 = require("./slugger");
++const { fromMarkdown } = require("mdast-util-from-markdown");
++const { toString } = require("mdast-util-to-string");
++const { gfm } = require("micromark-extension-gfm");
++const { gfmFromMarkdown } = require("mdast-util-gfm");
++const { mdxjs } = require("micromark-extension-mdxjs");
++const { mdxFromMarkdown } = require("mdast-util-mdx");
++/**
++ * Patched (electron/website): slug the heading's plain text, the way the
++ * mdx-loader `headings` plugin does, instead of its raw Markdown. Otherwise
++ * e.g. `## \`app.dock\` _macOS_` gets `appdock-_macos_` instead of the
++ * `appdock-macos` ID the page actually uses.
++ */
++function getHeadingText(line) {
++    let tree;
++    try {
++        tree = fromMarkdown(line, {
++            extensions: [mdxjs(), gfm()],
++            mdastExtensions: [mdxFromMarkdown(), gfmFromMarkdown()],
++        });
++    }
++    catch {
++        // Not valid MDX on its own (e.g. a stray `<` or `{`): fall back to CommonMark
++        tree = fromMarkdown(line, {
++            extensions: [gfm()],
++            mdastExtensions: [gfmFromMarkdown()],
++        });
++    }
++    const heading = tree.children[0];
++    if (heading?.type !== 'heading') {
++        return line.replace(/^#+/, '').trim();
++    }
++    const headingTextNodes = heading.children.filter(({ type }) => !['html', 'jsx'].includes(type));
++    return toString(headingTextNodes.length > 0 ? headingTextNodes : heading);
++}
+ /**
+  * Parses custom ID from a heading. The ID can contain any characters except
+  * `{#` and `}`.
+@@ -73,11 +107,7 @@ function addHeadingId(line, slugger, maintainCase, syntax, headingId) {
+         if (headingId) {
+             return headingId;
+         }
+-        // Unwrap links
+-        // "[ Hello](https://example.com) World " => "Hello world"
+-        const headingText = headingContent
+-            .replace(/\[(?<alt>[^\]]+)\]\([^)]+\)/g, (_match, p1) => p1)
+-            .trim();
++        const headingText = getHeadingText(`${headingHashes}${headingContent}`);
+         return slugger.slug(headingText, {
+             maintainCase,
+         });
+diff --git a/package.json b/package.json
+index c41478d60926c4c85a2feb486c42a63a4aef85df..ddfd3b0062e26189cabf57839e4ad04e920015c6 100644
+--- a/package.json
++++ b/package.json
+@@ -27,6 +27,12 @@
+     "file-loader": "^6.2.0",
+     "fs-extra": "^11.1.1",
+     "github-slugger": "^1.5.0",
++    "mdast-util-from-markdown": "^2.0.0",
++    "mdast-util-gfm": "^3.0.0",
++    "mdast-util-mdx": "^3.0.0",
++    "mdast-util-to-string": "^4.0.0",
++    "micromark-extension-gfm": "^3.0.0",
++    "micromark-extension-mdxjs": "^3.0.0",
+     "globby": "^11.1.0",
+     "jiti": "^1.20.0",
+     "js-yaml": "^4.1.0",
