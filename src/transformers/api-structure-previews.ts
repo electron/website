@@ -345,7 +345,15 @@ async function transformer(tree: Parent, file: VFile) {
     // For each structure, we want the <h1> heading (title of the structure)
     // and all content up until the next heading, which would be the base
     // info for the structure (props + comments) by our conventions.
-    const filteredTree = filter(tree, (node) => node.type !== 'mdxjsEsm');
+    // MDX expressions (e.g. `{/* comments */}`) are dropped since they
+    // would otherwise be rendered as literal text in the preview.
+    const filteredTree = filter(
+      tree,
+      (node) =>
+        node.type !== 'mdxjsEsm' &&
+        node.type !== 'mdxFlowExpression' &&
+        node.type !== 'mdxTextExpression',
+    );
     const headingIndex = filteredTree.children.findIndex(
       (node) => node.type === 'heading' && (node as Heading).depth > 1,
     );
