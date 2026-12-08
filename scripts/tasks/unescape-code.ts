@@ -9,7 +9,12 @@ import { visit } from 'unist-util-visit';
  */
 const codeSources = (markdown: string) => {
   const sources: { start: number; end: number }[] = [];
-  visit(fromMarkdown(markdown), ['inlineCode', 'code'], (node) => {
+  // Like MDX, don't recognize indented code: there it's text, where `\<` is
+  // a real escape
+  const tree = fromMarkdown(markdown, {
+    extensions: [{ disable: { null: ['codeIndented'] } }],
+  });
+  visit(tree, ['inlineCode', 'code'], (node) => {
     const start = node.position?.start.offset;
     const end = node.position?.end.offset;
     if (start !== undefined && end !== undefined) {

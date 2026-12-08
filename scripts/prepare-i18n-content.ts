@@ -64,8 +64,12 @@ const start = async () => {
       );
     }
 
+    logger.info(`Fixing markdown (${logger.green(locale)})`);
+    await fixContent(localeDocs, 'latest');
+
     // Crowdin's MDX exporter escapes `<` inside code too (`Promise\<void>`),
-    // where the backslash would show up on the page
+    // where the backslash would show up on the page. Runs after `fixContent`,
+    // which moves text Crowdin puts right after `-->` onto its own line.
     logger.info(`Removing escapes from code (${logger.green(locale)})`);
     const unescaped =
       (await unescapeCodeInFolder(
@@ -79,9 +83,6 @@ const start = async () => {
     logger.info(
       `Removed escapes from code in ${logger.green(String(unescaped))} file(s) (${logger.green(locale)})`,
     );
-
-    logger.info(`Fixing markdown (${logger.green(locale)})`);
-    await fixContent(localeDocs, 'latest');
 
     logger.info(`Adding automatic frontmatter (${logger.green(locale)})`);
     await addFrontmatterToAllDocs(path.join(localeDocs, 'latest'));

@@ -42,6 +42,11 @@ describe('unescapeCode', () => {
     assert.equal(unescapeCode(text), text);
   });
 
+  it('keeps escapes in indented text, which MDX reads as prose', () => {
+    const text = md('* Item', '', '      Record\\<string, string> (optional)');
+    assert.equal(unescapeCode(text), text);
+  });
+
   it('keeps escapes the English source has in the same code', () => {
     const english = md('Use `a\\<b` to match.');
     assert.equal(
