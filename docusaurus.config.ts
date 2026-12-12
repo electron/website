@@ -39,6 +39,7 @@ const config: Config = {
   tagline: 'Build cross-platform desktop apps with JavaScript, HTML, and CSS',
   url: 'https://electronjs.org',
   baseUrl: '/',
+  onBrokenAnchors: 'throw',
   onBrokenLinks: 'throw',
   favicon: 'assets/img/favicon.ico',
   organizationName: 'electron',
