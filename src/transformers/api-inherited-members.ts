@@ -84,6 +84,13 @@ const CLASS_HEADING = /^Class:\s+([\w$]+)(?:\s+extends\s+([\w$]+))?\s*$/;
 const EVENT_HEADING = /^Event:\s*'([^']+)'/;
 const RECEIVER_MEMBER = /^([\w$]+)\.([\w$]+)/;
 const FRONTMATTER = /^---\r?\n[\s\S]*?\r?\n---\r?\n/;
+/**
+ * An explicit heading ID at the end of a heading's text. `yarn i18n:upload`
+ * writes one on every heading, so translated docs come back with them. It is
+ * `{/* #id *\/}` in a tree parsed as GFM, where it is plain text, and
+ * `/* #id *\/` in an MDX tree, where it is the value of an expression node.
+ */
+const HEADING_ID = /\s*\{?\/\*\s*#(\S+)\s*\*\/\}?\s*$/;
 
 interface Member {
   key: string;
@@ -131,6 +138,27 @@ function isHeading(node: Node): node is Heading {
   return node.type === 'heading';
 }
 
+/** The text of `heading`, without its explicit heading ID if it has one. */
+function headingText(heading: Heading): string {
+  return toString(heading).replace(HEADING_ID, '').trim();
+}
+
+/** The explicit ID of `heading`, e.g. `viewgetbounds`, if it has one. */
+function explicitHeadingId(heading: Heading): string | undefined {
+  return HEADING_ID.exec(toString(heading))?.[1];
+}
+
+/**
+ * Removes the explicit ID from the end of a heading parsed as GFM. Docusaurus
+ * only reads it from an MDX expression node, so as text it would be rendered.
+ */
+function removeHeadingId(heading: Heading) {
+  const last = heading.children.at(-1);
+  if (last?.type !== 'text') return;
+  last.value = last.value.replace(HEADING_ID, '');
+  if (!last.value) heading.children.pop();
+}
+
 function isSectionName(value: string): value is SectionName {
   return (SECTIONS as readonly string[]).includes(value);
 }
@@ -162,7 +190,7 @@ function findClassInfo(
 ): ClassInfo | undefined {
   for (const [index, node] of tree.children.entries()) {
     if (!isHeading(node) || node.depth !== 2) continue;
-    const match = CLASS_HEADING.exec(toString(node).trim());
+    const match = CLASS_HEADING.exec(headingText(node));
     if (!match) continue;
     const [, className, parentName] = match;
     if (expectedClassName && className !== expectedClassName) continue;
@@ -189,7 +217,7 @@ function findNextHeading(tree: Root, start: number, depth: number): number {
  */
 function memberKey(section: SectionName, heading: Heading): string | undefined {
   if (section === 'Instance Events') {
-    const match = EVENT_HEADING.exec(toString(heading).trim());
+    const match = EVENT_HEADING.exec(headingText(heading));
     return match ? `event:${match[1]}` : undefined;
   }
   const [first] = heading.children;
@@ -214,7 +242,7 @@ function readClassDoc(tree: Root, info: ClassInfo): ClassDoc {
   for (let i = info.headingIndex + 1; i < classEnd; i++) {
     const node = tree.children[i];
     if (isHeading(node) && node.depth === 3) {
-      const text = toString(node).trim();
+      const text = headingText(node);
       section = isSectionName(text) ? text : undefined;
       member = undefined;
       if (!section && !isConstructorHeading(node, info.className)) {
@@ -225,7 +253,7 @@ function readClassDoc(tree: Root, info: ClassInfo): ClassDoc {
       if (!section) continue;
       const key = memberKey(section, node);
       if (key === undefined) {
-        unknownHeadings.push(toString(node).trim());
+        unknownHeadings.push(headingText(node));
         continue;
       }
       member = { key, heading: node, body: [] };
@@ -351,11 +379,14 @@ function collectReferences(nodes: Node[], identifiers: Set<string>) {
 }
 
 /**
- * Approximates the heading id that Docusaurus generates with github-slugger,
- * e.g. `win.setBounds(bounds)` -> `winsetboundsbounds`.
+ * The explicit id of `heading`, or else an approximation of the id that
+ * Docusaurus generates with github-slugger, e.g. `win.setBounds(bounds)` ->
+ * `winsetboundsbounds`.
  */
 function slug(heading: Heading): string {
-  return toString(heading)
+  const explicitId = explicitHeadingId(heading);
+  if (explicitId) return explicitId;
+  return headingText(heading)
     .toLowerCase()
     .replace(/[^\p{L}\p{M}\p{N}\p{Pc} -]/gu, '')
     .replace(/ /g, '-');
@@ -487,6 +518,8 @@ function buildInjectedMember(
   child: ClassDoc,
 ): RootContent[] {
   const heading = cloneNode(member.heading);
+  // The id is the ancestor's: the injected heading gets its own from its text
+  removeHeadingId(heading);
   const body = member.body.map((node) => cloneNode(node));
 
   // Statics are prefixed with the class name, instance members with the receiver
@@ -528,7 +561,7 @@ function insertIntoSection(
   for (let i = classInfo.headingIndex + 1; i < classEnd; i++) {
     const node = tree.children[i];
     if (isHeading(node) && node.depth === 3) {
-      const text = toString(node).trim();
+      const text = headingText(node);
       if (isSectionName(text) && !existing.has(text)) existing.set(text, i);
     }
   }
