@@ -11,6 +11,7 @@ import { logger } from '@docusaurus/logger';
 import { addFrontmatterToAllDocs } from './tasks/add-frontmatter.ts';
 import { fixContent } from './tasks/md-fixers.ts';
 import { repairApiHistory } from './tasks/repair-api-history.ts';
+import { unescapeCodeInFolder } from './tasks/unescape-code.ts';
 import {
   type ApiHistoryProblem,
   logApiHistoryProblems,
@@ -65,6 +66,23 @@ const start = async () => {
 
     logger.info(`Fixing markdown (${logger.green(locale)})`);
     await fixContent(localeDocs, 'latest');
+
+    // Crowdin's MDX exporter escapes `<` inside code too (`Promise\<void>`),
+    // where the backslash would show up on the page. Runs after `fixContent`,
+    // which moves text Crowdin puts right after `-->` onto its own line.
+    logger.info(`Removing escapes from code (${logger.green(locale)})`);
+    const unescaped =
+      (await unescapeCodeInFolder(
+        path.join(localeDocs, 'latest'),
+        DOCS_FOLDER,
+      )) +
+      (await unescapeCodeInFolder(
+        path.join('i18n', locale, 'docusaurus-plugin-content-blog'),
+        'blog',
+      ));
+    logger.info(
+      `Removed escapes from code in ${logger.green(String(unescaped))} file(s) (${logger.green(locale)})`,
+    );
 
     logger.info(`Adding automatic frontmatter (${logger.green(locale)})`);
     await addFrontmatterToAllDocs(path.join(localeDocs, 'latest'));
