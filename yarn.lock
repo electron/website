@@ -2996,7 +2996,7 @@ __metadata:
 
 "@docusaurus/utils@patch:@docusaurus/utils@npm%3A3.10.2#~/.yarn/patches/@docusaurus-utils-npm-3.10.2-bfff755e27.patch":
   version: 3.10.2
-  resolution: "@docusaurus/utils@patch:@docusaurus/utils@npm%3A3.10.2#~/.yarn/patches/@docusaurus-utils-npm-3.10.2-bfff755e27.patch::version=3.10.2&hash=884e72"
+  resolution: "@docusaurus/utils@patch:@docusaurus/utils@npm%3A3.10.2#~/.yarn/patches/@docusaurus-utils-npm-3.10.2-bfff755e27.patch::version=3.10.2&hash=2de1da"
   dependencies:
     "@11ty/gray-matter": "npm:^1.0.0"
     "@docusaurus/logger": "npm:3.10.2"
@@ -3019,7 +3019,7 @@ __metadata:
     url-loader: "npm:^4.1.1"
     utility-types: "npm:^3.10.0"
     webpack: "npm:^5.88.1"
-  checksum: 10c0/96164834f3f989e26b75d073a6b39d5a0f5970b7a9856ff008b981d25e3b9900fd77feae27326d60454415f4e3bf7f7d22699dbef39b2e824ebc0cb46c2e76dd
+  checksum: 10c0/8e933d7bb9ee9518863e7f77f44512c8905570ab706b309c1fe723bc19dbb0ef25b3aaa31ad82512afebf5c48460aea43ee4bfcdf57ad26fcae87c66a271bbd7
   languageName: node
   linkType: hard
 
