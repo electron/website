@@ -39,7 +39,7 @@ const config: Config = {
   tagline: 'Build cross-platform desktop apps with JavaScript, HTML, and CSS',
   url: 'https://electronjs.org',
   baseUrl: '/',
-  onBrokenLinks: 'warn',
+  onBrokenLinks: 'throw',
   favicon: 'assets/img/favicon.ico',
   organizationName: 'electron',
   projectName: 'electron',
@@ -55,6 +55,11 @@ const config: Config = {
       ]
     : [],
   markdown: {
+    hooks: {
+      // Warn on broken links instead of throwing an error so that our code
+      // to convert broken relative links in docs/ to github.com works
+      onBrokenMarkdownLinks: 'warn',
+    },
     mermaid: true,
   },
   themes: ['@docusaurus/theme-mermaid'],
