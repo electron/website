@@ -9,6 +9,7 @@ import path from 'node:path';
 import { logger } from '@docusaurus/logger';
 
 import { addFrontmatterToAllDocs } from './tasks/add-frontmatter.ts';
+import { fixCrowdinEscapesInFolder } from './tasks/fix-crowdin-escapes.ts';
 import { fixContent } from './tasks/md-fixers.ts';
 import { repairApiHistory } from './tasks/repair-api-history.ts';
 import { unescapeCodeInFolder } from './tasks/unescape-code.ts';
@@ -82,6 +83,21 @@ const start = async () => {
       ));
     logger.info(
       `Removed escapes from code in ${logger.green(String(unescaped))} file(s) (${logger.green(locale)})`,
+    );
+
+    // Crowdin also escapes `_` in explicit heading IDs (`{/* #node\_options */}`)
+    // and `<` in link destinations (`[a](\<https://x.org/A_(b)>)`), which breaks
+    // anchors and links
+    logger.info(
+      `Removing escapes from heading IDs and links (${logger.green(locale)})`,
+    );
+    const fixedEscapes =
+      (await fixCrowdinEscapesInFolder(path.join(localeDocs, 'latest'))) +
+      (await fixCrowdinEscapesInFolder(
+        path.join('i18n', locale, 'docusaurus-plugin-content-blog'),
+      ));
+    logger.info(
+      `Removed escapes from heading IDs and links in ${logger.green(String(fixedEscapes))} file(s) (${logger.green(locale)})`,
     );
 
     logger.info(`Adding automatic frontmatter (${logger.green(locale)})`);
