@@ -5,6 +5,11 @@ on:
     # twice a day at 8:00 and 16:00 UTC
     - cron: '0 8,16 * * *'
   workflow_dispatch:
+    inputs:
+      dry_run:
+        type: boolean
+        description: Build but do not deploy
+        default: false
 
 permissions:
   contents: read
@@ -43,11 +48,13 @@ jobs:
         run: yarn i18n:build
 
       - name: Sync build directory to Azure Blob Storage
+        if: ${{ !github.event.inputs.dry_run }}
         # The i18n build produces the default locale anyways so we can just sync the whole build directory
         run: cd build && ../scripts/bin/azcopy sync "./" "https://electronwebsite.blob.core.windows.net/%24web?$SAS" --delete-destination=true --compare-hash=MD5
         env:
           SAS: ${{ secrets.SAS }}
       - name: Upload azcopy debug logs
+        if: ${{ !github.event.inputs.dry_run }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 #v7.0.2
         with:
           name: debug-log
