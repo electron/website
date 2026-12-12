@@ -57,9 +57,10 @@ const config: Config = {
     : [],
   markdown: {
     hooks: {
-      // Warn on broken links instead of throwing an error so that our code
-      // to convert broken relative links in docs/ to github.com works
-      onBrokenMarkdownLinks: 'warn',
+      // Log these broken links instead of throwing an error so that our code
+      // to convert broken relative links in docs/ to github.com works. True
+      // broken links should still be caught by `onBrokenLinks`.
+      onBrokenMarkdownLinks: 'log',
     },
     mermaid: true,
   },
