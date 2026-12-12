@@ -891,6 +891,114 @@ Sets the image.
     });
   });
 
+  describe('explicit heading IDs (synthetic docs)', async () => {
+    // As translations come back from Crowdin: `yarn i18n:upload` writes an
+    // explicit ID on every heading. One differs from the generated ID.
+    const dir = writeFixtures({
+      'view.md': `# View
+
+## Class: View {/* #class-view */}
+
+### \`new View()\` {/* #new-view */}
+
+### Instance Events {/* #instance-events */}
+
+#### Event: 'bounds-changed' {/* #event-bounds-changed */}
+
+The new bounds can be retrieved with [\`view.getBounds()\`](#viewgetbounds).
+
+### Instance Methods {/* #instance-methods */}
+
+#### \`view.getBounds()\` {/* #viewgetbounds */}
+
+#### \`view.setBounds(bounds)\` _Experimental_ {/* #set-bounds */}
+`,
+      'image-view.md': `# ImageView
+
+## Class: ImageView extends \`View\` {/* #class-imageview-extends-view */}
+
+### \`new ImageView()\` {/* #new-imageview */}
+
+### Instance Methods {/* #instance-methods */}
+
+#### \`image.setImage(image)\` {/* #imagesetimageimage */}
+`,
+    });
+    const childPath = path.join(dir, 'image-view.md');
+
+    /**
+     * Like `transform`, but with the heading IDs of the page as MDX
+     * expression nodes, which is how they are parsed in a Docusaurus build.
+     */
+    async function transformWithMdxHeadingIds(): Promise<Root> {
+      const markdown = fs.readFileSync(childPath, 'utf-8');
+      const processor = remark().use(remarkGfm).use(apiInheritedMembers);
+      const tree = processor.parse(markdown);
+      visitParents(tree, 'heading', (heading: Heading) => {
+        const last = heading.children.at(-1);
+        const match =
+          last?.type === 'text' && /\{(\/\*.*\*\/)\}$/.exec(last.value);
+        if (!match) return;
+        last.value = last.value.slice(0, match.index);
+        heading.children.push({
+          type: 'mdxTextExpression',
+          value: match[1],
+        } as unknown as Heading['children'][number]);
+      });
+      await processor.run(tree, { path: childPath, value: markdown });
+      return tree;
+    }
+
+    const trees = {
+      'as text': await transform(childPath),
+      'as MDX expressions': await transformWithMdxHeadingIds(),
+    };
+
+    for (const [form, tree] of Object.entries(trees)) {
+      describe(`heading IDs ${form}`, () => {
+        it('injects the parent members, without their heading IDs', () => {
+          assert.deepEqual(injectedTexts(tree), [
+            "Event: 'bounds-changed'",
+            'image.getBounds()',
+            'image.setBounds(bounds) Experimental',
+          ]);
+        });
+
+        it('links notes to the explicit IDs on the parent page', () => {
+          assert.deepEqual(
+            noteLinks(tree).map(([, url]) => url),
+            [
+              'view.md#event-bounds-changed',
+              'view.md#viewgetbounds',
+              'view.md#set-bounds',
+            ],
+          );
+        });
+
+        it('rewrites same-page member anchors', () => {
+          assert.ok(linkUrls(tree).includes('#imagegetbounds'));
+        });
+
+        it('keeps the heading IDs of the page itself', () => {
+          const own = tree.children
+            .filter(isHeading)
+            .filter((heading) => !injectedHeadings(tree).includes(heading));
+          assert.deepEqual(
+            own.map((heading) => /#\S+/.exec(toString(heading))?.[0]),
+            [
+              undefined, // the page title
+              '#class-imageview-extends-view',
+              '#new-imageview',
+              undefined, // the "Instance Events" section the plugin creates
+              '#instance-methods',
+              '#imagesetimageimage',
+            ],
+          );
+        });
+      });
+    }
+  });
+
   describe('same-page anchors in injected bodies (synthetic docs)', async () => {
     const dir = writeFixtures({
       'base-window.md': `# BaseWindow
