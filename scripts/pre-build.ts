@@ -16,7 +16,6 @@ import { addFrontmatterToAllDocs } from './tasks/add-frontmatter.ts';
 import { convertHtmlComments, fixContent } from './tasks/md-fixers.ts';
 import { copyNewContent } from './tasks/copy-new-content.ts';
 import { preprocessApiHistory } from './tasks/preprocess-api-history.ts';
-import { writeHeadingIds } from './tasks/write-heading-ids.ts';
 
 const DOCS_FOLDER = path.join(import.meta.dirname, '..', 'docs', 'latest');
 
@@ -85,14 +84,6 @@ const start = async (source: string): Promise<void> => {
   // expect content in comments to be visible
   logger.info('Converting HTML comments to MDX comments');
   await convertHtmlComments('docs', 'latest');
-
-  // Explicit IDs go through Crowdin, so translated headings keep their
-  // English IDs and links to them (e.g. `app.md#event-ready`) keep working.
-  // The blog is left out, as markdownlint doesn't understand them in link
-  // fragments: `prepare-i18n-content.ts` gives its translations English IDs.
-  logger.info('Writing explicit heading IDs');
-  const updated = await writeHeadingIds(DOCS_FOLDER);
-  logger.info(`Wrote heading IDs in ${logger.green(String(updated))} file(s)`);
 };
 
 start(process.argv[2]);

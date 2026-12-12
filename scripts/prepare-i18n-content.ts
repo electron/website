@@ -11,7 +11,6 @@ import { logger } from '@docusaurus/logger';
 import { addFrontmatterToAllDocs } from './tasks/add-frontmatter.ts';
 import { fixContent } from './tasks/md-fixers.ts';
 import { repairApiHistory } from './tasks/repair-api-history.ts';
-import { syncHeadingIdsInFolders } from './tasks/sync-heading-ids.ts';
 import {
   type ApiHistoryProblem,
   logApiHistoryProblems,
@@ -19,7 +18,6 @@ import {
 } from './tasks/validate-api-history.ts';
 
 const DOCS_FOLDER = path.join('docs', 'latest');
-const BLOG_FOLDER = 'blog';
 const API_HISTORY_SCHEMA = path.join(DOCS_FOLDER, 'api-history.schema.json');
 
 const start = async () => {
@@ -82,39 +80,6 @@ const start = async () => {
     logger.info(
       `Repaired ${logger.green(String(repaired))} API history block(s) (${logger.green(locale)})`,
     );
-
-    // The English sources have explicit heading IDs (see `writeHeadingIds`),
-    // which Crowdin carries over to the translations. Headings that still
-    // lack one (translated before the IDs were added, or dropped by a
-    // translator) would get a translated ID, which breaks every link to them
-    // (e.g. `app.md#event-ready`), so give them their English IDs instead
-    logger.info(`Using English heading IDs (${logger.green(locale)})`);
-    const headingIdResults = await syncHeadingIdsInFolders([
-      {
-        root: path.join(localeDocs, 'latest'),
-        englishRoot: DOCS_FOLDER,
-        route: '/docs/latest/',
-      },
-      {
-        root: path.join('i18n', locale, 'docusaurus-plugin-content-blog'),
-        englishRoot: BLOG_FOLDER,
-        route: '/blog/',
-        // The blog plugin drops the `#` title before generating heading IDs
-        options: { removeContentTitle: true },
-      },
-    ]);
-    for (const {
-      root,
-      files,
-      added,
-      codeMismatches,
-      remappedLinks,
-      skipped,
-    } of headingIdResults) {
-      logger.info(
-        `Added ${logger.green(String(added))} English heading ID(s) to ${logger.green(String(files))} file(s) in ${logger.green(root)} (${codeMismatches} paired despite different inline code), pointed ${logger.green(String(remappedLinks))} link(s) to them, skipped ${logger.green(String(skipped.length))} file(s)`,
-      );
-    }
 
     logger.info(`Validating API history blocks (${logger.green(locale)})`);
     apiHistoryProblems.push(
