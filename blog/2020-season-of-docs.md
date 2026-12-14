@@ -10,7 +10,7 @@ Electron is proud to be participating in the second edition of Google's Season o
 
 ---
 
-# What is Season of Docs?
+## What is Season of Docs?
 
 ![Season of Docs logo](https://user-images.githubusercontent.com/16010076/82606204-8c8bce80-9b6b-11ea-9847-6a4b28a0761d.png)
 
@@ -18,7 +18,7 @@ Season of Docs is a program that fosters collaboration between technical writers
 
 For our first time participating in the program, we'll be mentoring a single technical writer who will be working alongside Electron's [Ecosystem Working Group](https://github.com/electron/governance/tree/master/wg-ecosystem) to reshape large parts of our documentation. You can learn more about the timeline of the whole project [here](https://developers.google.com/season-of-docs/docs/timeline).
 
-# How do I sign up?
+## How do I sign up?
 
 Are you interested in collaborating with us as a technical writer? First, get familiar with Google's [tech writer guide](https://developers.google.com/season-of-docs/docs/tech-writer-guide) for this year's program, and check out the two [project idea drafts](https://github.com/electron/season-of-docs-2020/blob/master/project-ideas.md) that we have prepared.
 
@@ -30,7 +30,7 @@ Aside from the proposal, we'll also be looking at your background as a technical
 
 If you want to discuss project proposals, shoot us an email at [season-of-docs@electronjs.org](mailto:season-of-docs@electronjs.org) and we can chat from there!
 
-# References
+## References
 
 - [Electron documentation](https://www.electronjs.org/docs)
 - [Project ideas document](https://github.com/electron/season-of-docs-2020/blob/master/project-ideas.md)
