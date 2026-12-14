@@ -31,6 +31,23 @@ body,
 
 /* Glass: a soft sheen from the top left, and a lit rim along the bottom edge. */
 .navbar {
+  background: none;
+  box-shadow:
+    inset 0 calc(-1 * var(--lu-size-hairline)) 0 var(--lu-rim-soft),
+    0 var(--lu-size-hairline) 0 var(--lu-line);
+}
+
+/* The glass is a layer behind the navbar's content, not the navbar itself.
+   An element with a backdrop filter is the backdrop root for its descendants,
+   so their own filters can't see the page behind them (the dropdown menus
+   would show the page text sharp through their material), and it is the
+   containing block for its fixed descendants, which would trap the mobile
+   menu inside the 56px bar. */
+.navbar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background:
     radial-gradient(
       760px circle at 16% -120%,
@@ -40,9 +57,6 @@ body,
     var(--lu-material-chrome);
   -webkit-backdrop-filter: var(--lu-blur-chrome);
   backdrop-filter: var(--lu-blur-chrome);
-  box-shadow:
-    inset 0 calc(-1 * var(--lu-size-hairline)) 0 var(--lu-rim-soft),
-    0 var(--lu-size-hairline) 0 var(--lu-line);
 }
 
 /* Hover fill for navbar links. Lucent's capsule hover is a brighter white,
@@ -125,14 +139,6 @@ body,
 .navbar__link {
   font: var(--lu-type-label);
   letter-spacing: var(--lu-type-label-tracking);
-}
-
-/* A backdrop filter makes the navbar the containing block for its fixed
-   children, which would trap the mobile menu inside the 56px bar. Drop the
-   navbar's blur while the menu is open; the menu brings its own. */
-.navbar.navbar-sidebar--show {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
 }
 
 .navbar-sidebar {
