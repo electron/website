@@ -48,7 +48,7 @@ heads-down work or recharge going into the new year.
 1. Issue triage may be delayed.
 1. Pull request reviews and merges may be delayed.
 
-# See you next year
+## See you next year
 
 We’re looking forward to continuing into 2027 with this newfound velocity, and are excited to keep
 delivering new features, performance improvements, and fresh new tools. On the near horizon we’ve

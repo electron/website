@@ -10,7 +10,7 @@ Electron now uses GN to build itself. Here's a discussion of why.
 
 ---
 
-# GYP and GN
+## GYP and GN
 
 When Electron was first released in 2013, Chromium's build configuration was written with [GYP], short for "Generate Your Projects".
 
@@ -22,13 +22,13 @@ Like gears that don't quite mesh, there was friction between using the two build
 
 To address this, the Electron team has been working on moving everything to GN. Today, the [commit](https://github.com/electron/electron/pull/14097) to remove the last of the GYP code from Electron was landed in master.
 
-# What this means for you
+## What this means for you
 
 If you're contributing to Electron itself, the process of checking out and building Electron from `master` or 4.0.0 is very different than it was in 3.0.0 and earlier. See the [GN build instructions](https://github.com/electron/electron/blob/master/docs/development/build-instructions-gn.md) for details.
 
 If you're developing an app with Electron, there are a few minor changes you might notice in the new Electron 4.0.0-nightly; but more than likely, Electron's change in build system will be totally transparent to you.
 
-# What this means for Electron
+## What this means for Electron
 
 GN is [faster](https://chromium.googlesource.com/chromium/src/tools/gn/+/48062805e19b4697c5fbd926dc649c78b6aaa138/README.md) than GYP and its files are more readable and maintainable. Moreover, we hope that using a single build configuration system will reduce the work required to upgrade Electron to new versions of Chromium.
 

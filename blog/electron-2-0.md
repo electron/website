@@ -118,6 +118,6 @@ Electron 2.0.0 also represents an improvement to how Electron is stabilized befo
 - Fixed `desktopCapturer` to capture the correct screen. [#11664](https://github.com/electron/electron/pull/11664)
 - Fixed `disableHardwareAcceleration` with transparency. [#11704](https://github.com/electron/electron/pull/11704)
 
-# What's Next
+## What's Next
 
 The Electron team is hard at work to support newer versions of Chromium, Node, and v8. Expect 3.0.0-beta.1 soon!
