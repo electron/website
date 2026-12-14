@@ -12,11 +12,12 @@
   html {
     background: var(--lu-window);
   }
-  .navbar {
+  .navbar::before {
     background: var(--lu-material-chrome);
   }
-  .navbar,
-  .navbar-sidebar {
+  .navbar::before,
+  .navbar-sidebar,
+  .navbar .dropdown__menu {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
@@ -35,8 +36,9 @@
 }
 
 @media (forced-colors: active) {
-  .navbar,
-  .navbar-sidebar {
+  .navbar::before,
+  .navbar-sidebar,
+  .navbar .dropdown__menu {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
