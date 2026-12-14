@@ -1,22 +1,34 @@
 # Electron translation style guide
 
-This guide covers the Electron docs, blog and website UI strings that are translated on [Crowdin][]. It is for translators and proofreaders, and for the model agents that some maintainers use to draft and check translations.
+This guide is for the volunteers who translate and proofread Electron on [Crowdin][]: the docs, the blog and the website UI. Some maintainers also give it to the model agents they use to draft and check translations.
 
-- **Part 1** applies to every language.
-- **Part 2** adds rules for each content type.
-- **Part 3** holds each language's own decisions. It overrides Parts 1–2 wherever they conflict.
+Translations are published at `electronjs.org/<locale>` and read by developers, so they have to be accurate, natural and technically correct.
 
-Translations are published on `electronjs.org/<locale>`, so they have to be accurate, natural and technically correct for developers.
+How to use this guide:
+
+- **Part 1** has the rules for every language. Read it first.
+- **Part 2** adds rules for each type of content: docs, blog and website UI.
+- **Part 3** has one section for each language, with its terms and style. Read the section for your language, and come back to it when you need to look up a term. Where your language's section disagrees with Part 1 or Part 2, the language section wins.
+
+Words this guide uses:
+
+- **String:** one unit of text that you translate in the Crowdin editor (Crowdin also calls it a _segment_). A string can be a paragraph, a heading, a table cell, a list item or only part of a sentence.
+- **Approved string:** a translation that a proofreader has approved in Crowdin.
+- **Code span:** inline code, written between backticks (`` `app.quit()` ``).
+- **Code block:** a multi-line piece of code, such as a JavaScript or shell example.
+- **Exactly the same / identical:** character for character, including spaces, punctuation and letter case.
 
 ## Status
 
-This guide was written in December 2026 from the approved translations in Crowdin, with models drafting the language sections.
+This guide was written in December 2026 from the approved translations in Crowdin. Models drafted the language sections.
 
 - **French:** settled with a maintainer, and used to translate and review the French docs and blog.
 - **Japanese:** used to translate and review the Japanese docs, blog and UI. Not yet reviewed by a fluent speaker.
 - **Simplified Chinese, Spanish, German, Russian, Brazilian Portuguese:** not yet reviewed by a fluent speaker.
 
-Entries marked "model decision" weren't settled by approved Crowdin strings. A model chose them from that language's established technical-writing conventions. If you are fluent in a language and disagree with its section, please open a pull request that changes it.
+Some entries are marked **(model decision)**. For these, the approved Crowdin strings didn't settle the choice: there were too few of them, they disagreed with each other, or they were wrong. A model then chose the term from that language's established technical-writing conventions. The reasons are in the notes under each table and next to each entry, so that a fluent reviewer can check them.
+
+If you are fluent in a language and disagree with its section, please open a pull request that changes it.
 
 ---
 
@@ -24,58 +36,71 @@ Entries marked "model decision" weren't settled by approved Crowdin strings. A m
 
 ### Hard rules
 
-Breaking one of these can break the page or the links on it, so a translation that breaks one shouldn't be approved.
+Breaking one of these rules can break the page or the links on it. Don't approve a translation that breaks one.
 
-1. Keep these **byte-identical** to the English:
-   - every inline code span `` `...` ``
-   - every URL
-   - every HTML tag, with all its attributes (`<br />`, `<sup>`, `<kbd>`, `<details>`)
-   - every HTML entity (`&lt;`, `&amp;`)
-   - every Markdown link target `(...)`
+#### Copy code and markup exactly
 
-   Translate only the visible link text `[...]` and the contents of tags. Never translate what's inside a code span.
+The site is built from your translation, so code and markup must survive unchanged. Readers also copy code from the docs and run it.
 
-2. The _multiset_ of code spans, URLs, tags and entities must match the English exactly. Don't add or drop any, and don't add backticks that the English doesn't have.
-3. **Code strings** (JS, shell, JSON, C++, Objective-C, Swift, Python, YAML…): copy them byte for byte and translate **only** the `//` and `#` comments. You may leave `/* */` comments in English. Never translate string literals, identifiers, option or enum values, or console output.
-4. If a string is entirely untranslatable, copy the English exactly. That covers a bare URL, a version number, a list of PR links, an identifier, a filename, a person's name or handle, and a date.
-5. **Never translate:**
-   - API, module, class, method, event, property and option names, and type names (`string`, `boolean`, `Object`, `Promise<…>`)
-   - CLI flags
-   - product and project names: Electron, Chromium, Node.js, V8, npm, GitHub, VS Code, Windows, macOS, Linux, Squirrel, Fiddle, Electron Forge, Touch Bar…
-   - people's names
-   - certificate names such as "Developer ID Application"
-   - titles of external talks, podcasts and papers
-6. In front-matter-like strings, never translate slugs, dates, author handles, ids or tag keys. **Do** translate titles and descriptions.
-7. Keep these markers exactly as written and in the same position:
-   - GitHub alerts: `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`
-   - Docusaurus admonitions: `:::note`, `:::tip`, `:::info`, `:::warning`, `:::caution`, `:::danger`
+- Keep these **exactly the same** as in the English:
+  - every inline code span `` `...` ``. Never translate what's inside a code span.
+  - every URL
+  - every HTML tag, with all its attributes (`<br />`, `<sup>`, `<kbd>`, `<details>`)
+  - every HTML entity (`&lt;`, `&amp;`)
+  - every Markdown link target, the `(...)` part of `[text](...)`
+  - every placeholder in curly braces, such as `{count}` or `{placeholders}`. The site replaces them with values.
 
-   Translate the optional title after an admonition marker (`:::tip Further reading`).
+  Translate only the visible link text `[...]` and the text between tags.
 
-8. Keep the Markdown markers (`**`, `_`, `#`, list markers, `|` table pipes) the same as in the English. Don't add admonitions or other MDX syntax. **Never write a bare `<` or `{` in prose**, because MDX parses them as JSX. Rephrase instead.
-9. Keep any leading and trailing whitespace. Content-type rules for line breaks are in Part 2.
-10. Keep `{placeholders}` byte-identical.
-11. Each string must be in the target language and script only.
+  For example, in ``Read [the IPC tutorial](tutorial/ipc.md) before you call `ipcMain.handle()`.``, keep `(tutorial/ipc.md)` and `` `ipcMain.handle()` `` as they are, and translate "Read", "the IPC tutorial" and "before you call".
+
+- Your translation must contain the same code spans, URLs, tags and entities as the English, each one the same number of times. The order can change if your language needs it. Don't add or drop any, and don't add backticks that the English doesn't have.
+- **Code** (JS, shell, JSON, C++, Objective-C, Swift, Python, YAML…): copy it exactly and translate **only** the `//` and `#` comments. You may leave `/* */` comments in English. Never translate string literals, identifiers, option or enum values, or console output.
+- Keep the Markdown markers (`**`, `_`, `#`, list markers, `|` table pipes) the same as in the English. Don't add admonitions or other MDX syntax.
+- Keep these markers exactly as written and in the same position:
+  - GitHub alerts: `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`
+  - Docusaurus admonitions: `:::note`, `:::tip`, `:::info`, `:::warning`, `:::caution`, `:::danger`
+
+  Translate the optional title after an admonition marker (`:::tip Further reading`).
+
+- **Never write a bare `<` or `{` in prose.** The pages are MDX, which reads them as the start of code (JSX), and the page can fail to build. Rephrase instead, for example "less than 5" instead of `< 5`.
+- Keep any leading and trailing whitespace. For line breaks, see the rules for each content type in Part 2.
+
+#### Keep names and identifiers in English
+
+- **Never translate:**
+  - API, module, class, method, event, property and option names, and type names (`string`, `boolean`, `Object`, `Promise<…>`)
+  - CLI flags
+  - product and project names: Electron, Chromium, Node.js, V8, npm, GitHub, VS Code, Windows, macOS, Linux, Squirrel, Fiddle, Electron Forge, Touch Bar…
+  - people's names
+  - certificate names such as "Developer ID Application"
+  - titles of external talks, podcasts and papers
+- If a whole string can't be translated, copy the English exactly. That covers a bare URL, a version number, a list of PR links, an identifier, a filename, a person's name or handle, and a date.
+- Some strings hold page metadata (front matter) as `key: value` lines, such as the title, date and authors of a blog post. In these strings, never translate slugs, dates, author handles, ids or tag keys. **Do** translate titles and descriptions.
+
+#### Write in one language
+
+- Each string must be in the target language and script only, apart from the names and terms that this guide keeps in English. For example, don't leave English words in a translated sentence, and don't use Traditional Chinese characters in Simplified Chinese.
 
 ### Translating well
 
-- Many strings are fragments, such as a list item, a table cell, or one part of a sentence split across strings. Translate the fragment as it is and don't complete it.
+- Many strings are fragments, such as a list item, a table cell, or one part of a sentence that is split across several strings. Translate the fragment as it is and don't complete it. The other parts of the sentence are in the strings next to it.
 - Stay consistent with the approved translations around a string, unless they contradict this guide.
-- Translate meaning, not words. Watch technical verbs (resolves/rejects, emitted, fires, returns), negations, conditions and platform restrictions.
-- Avoid calques and wording that reads like machine translation, but don't rewrite for taste.
+- Translate the meaning, not word by word. Take extra care with technical verbs (resolves/rejects, emitted, fires, returns), negations, conditions and platform restrictions.
+- Avoid calques (phrases copied word for word from English that don't sound natural in your language) and wording that reads like machine translation. But don't rewrite a correct translation only because you would have worded it differently.
 
 ### When something looks wrong
 
-- **Terminology doubts:** if you're unsure of a term that isn't in your language's terminology table, translate it as well as you can and leave a comment on the string in Crowdin.
-- **Broken source strings:** if an English source string looks broken (a sentence split mid-way, a markup error, a factual mistake), don't correct it in the translation. Fix it at the source: open a pull request on [electron/electron][] for the docs, or on this repository for the blog and the UI.
+- **You're unsure of a term:** if the term isn't in your language's terminology table, translate it as well as you can and leave a comment on the string in Crowdin.
+- **The English source string looks broken** (a sentence split in the middle, a markup error, a factual mistake): don't correct it in your translation. Fix it at the source instead. Open a pull request on [electron/electron][] for the docs, or on this repository for the blog and the UI.
 
-### Shared concepts (each language gives its term in Part 3)
+### Shared concepts
 
-These recur across pages and must be translated the same way everywhere:
+These terms come up on many pages and must be translated the same way everywhere. Your language's terminology table in Part 3 gives the translation for each one:
 
 main process, renderer process, preload script, utility process, context isolation, sandbox, code signing, notarization, native module / native addon, wrapper, callback, thread / thread-safe, child process, garbage collection, support (a platform or feature), breaking change, deprecated, feature, release, end-of-life, frameless window, taskbar, system tray, clipboard, crash reporter, CLI switch vs Chromium/V8 flag, issue (GitHub), pull request, maintainer, contributor, upstream, userland, app / desktop app, cross-platform, web contents, Promise (in prose), token / prompt (LLM).
 
-Always keep these as they are: ASAR, IPC, IME, MAS, OSR, CRT, DMG, MSI, Mojo, V8, webview, DevTools, Squirrel.
+Always keep these as they are, in every language: ASAR, IPC, IME, MAS, OSR, CRT, DMG, MSI, Mojo, V8, webview, DevTools, Squirrel.
 
 ---
 
@@ -83,36 +108,50 @@ Always keep these as they are: ASAR, IPC, IME, MAS, OSR, CRT, DMG, MSI, Mojo, V8
 
 ### Docs (`docs/latest/**`)
 
-- Keep the **same line breaks and the same indentation on each line** as the English, because strings inside list items depend on indentation. Don't reflow multi-line strings.
-- API reference pages are very repetitive. Translate these recurring headings and patterns the same way every time, using the house-style list for your language in Part 3:
+- Keep the **same line breaks, and the same indentation on each line**, as the English. Don't reflow a string that has several lines. The reason: a string inside a list item stays in the list only if its indentation is kept.
+- API reference pages repeat the same headings and phrases many times. Translate them the same way every time, using the forms in the "Docs house style" part of your language's section in Part 3. They are:
   - section headings: Events, Methods, Properties, and their Instance and Static forms
   - "Event: 'x'", "Class: X", "Process: …", "X Object"
   - "Returns `T` - …", "Emitted when …", "(optional)", "Defaults to X"
   - the `_Experimental_` and `_Deprecated_` tags
-- Copy headings that are only an API call (`win.setBounds(bounds)`) or an identifier as they are.
+- Copy a heading that is only an API call (`win.setBounds(bounds)`) or an identifier as it is.
 - `_Readonly_` and the platform tags (`_macOS_`, `_Windows_`, `_Linux_`) stay in English.
 
 ### Blog (`blog/**`)
 
-- You can reflow text: the number of line breaks doesn't have to match.
-- Inside the single-quoted values in `tags.yml` (`'Blog posts about ...'`), keep the wrapping quotes and write apostrophes as `’` (U+2019), never `'`, so the YAML doesn't break.
-- Release posts follow fixed patterns, such as "Electron X has been released!", "Stack Changes", "New Features and Improvements", "What's Next", "Added X.", "Fixed X.", "Removed: X". Use your language's house style for them.
+- You can reflow text: the number of line breaks doesn't have to match the English.
+- In `tags.yml`, the values are wrapped in single quotes (`'Blog posts about ...'`). Keep the wrapping quotes, and inside them write an apostrophe as `’` (U+2019), never `'`. A straight `'` would end the value early and break the YAML file.
+- Release posts use the same phrases in every post, such as "Electron X has been released!", "Stack Changes", "New Features and Improvements", "What's Next", "Added X.", "Fixed X." and "Removed: X". Use the forms in the "Blog house style" part of your language's section.
 
 ### Website UI (`code.json`, `current.json`)
 
-- Strings are short labels. Match the UI conventions of your language and keep `{placeholders}` intact.
+- These strings are short labels, such as buttons and menu items. Follow the usual UI conventions of your language, and keep `{placeholders}` exactly as they are.
 
 ---
 
 ## Part 3: Decisions for each language
 
-Where a language section and Parts 1–2 disagree, the language section wins. When an existing approved translation is acceptable, prefer it over a new wording so pages stay consistent.
+Where a language section and Parts 1–2 disagree, the language section wins. When an existing approved translation is acceptable, keep it rather than writing a new wording, so pages stay consistent.
 
-**Line breaks in Chinese and Japanese docs:** keep the English number of line breaks (Part 2), but place each break next to Latin text, code or full-width punctuation, never between two CJK characters, where Markdown renders it as a stray space.
+**Line breaks in Chinese and Japanese docs:** keep the same number of line breaks as the English (Part 2), but put each break next to Latin text, code or full-width punctuation. Never put a break between two CJK characters. Markdown turns a line break into a space, and between two CJK characters that space shows up on the page as a stray gap.
+
+Each language section has the same parts, in this order. A section leaves out the parts it has nothing for.
+
+- A short note on what the section is based on.
+- **Terminology:** a table of terms. Notes for reviewers about the choices follow the table.
+- **Docs house style:** API page headings and repeated phrases, breaking-changes headings, abbreviations and menu names.
+- **Blog house style:** release post headings and phrases.
+- **Website UI:** button labels and plural strings.
+- **Typography and register:** formal or informal address, punctuation, spacing and quotation marks.
+- **Pitfalls in approved strings:** mistakes that are in approved strings. Don't copy them.
+
+Japanese also has a **Cross-page decisions** part, just before its pitfalls.
+
+In these sections, a 7-digit number such as 7574931 is a Crowdin string id, given for reviewers. A count such as "67 of 98" tells how many approved strings use a form.
 
 ### French (fr)
 
-**Terminology**
+#### Terminology
 
 | English                            | French                                                                                             |
 | ---------------------------------- | -------------------------------------------------------------------------------------------------- |
@@ -152,7 +191,7 @@ Where a language section and Parts 1–2 disagree, the language section wins. Wh
 | meetup, Tech Talk                  | keep in English                                                                                    |
 | showcase (tag label)               | galerie                                                                                            |
 
-**Docs house style**
+#### Docs house style
 
 - Section headings:
   - Événements, Événements d'instance
@@ -171,14 +210,14 @@ Where a language section and Parts 1–2 disagree, the language section wins. Wh
 - Abbreviations and notes: "Remarque :"; "par ex."; "c.-à-d.".
 - Default menu names in prose: Fichier, Édition, Affichage, Fenêtre, Aide. Keep them in English when quoting code.
 
-**Blog house style**
+#### Blog house style
 
 - "Electron X est disponible !"
 - "Changements de la Stack"; "Nouvelles fonctionnalités et améliorations"; "Et maintenant ?"; "[Nouveau en 152](...)"
 - "Ajout de X."; "Correction de X."
 - "Obsolète : X". Blog posts use this, while docs breaking-changes.md uses "Déprécié : X".
 
-**Typography and register**
+#### Typography and register
 
 - Use "vous" and imperatives ("Exécutez", "Ajoutez").
 - Put a space before `: ; ! ?` and inside « guillemets ».
@@ -186,57 +225,69 @@ Where a language section and Parts 1–2 disagree, the language section wins. Wh
 
 ### Japanese (ja)
 
-Evidence: 4,752 approved ja strings across 26 files (UI, API pages, tutorials, glossary, breaking-changes, release posts, `tags.yml`). Headings that Crowdin dedupes out of those files (Events, Methods, "Process:", Stack Changes…) were counted in the published ja docs and blog. Entries marked `(model decision: …)` are places where approved usage was split, thin or wrong, so the choice follows Japanese technical-writing conventions (JTF, Microsoft ja style guide, MDN/Node.js ja).
+Based on 4,752 approved ja strings across 26 files (UI, API pages, tutorials, glossary, breaking-changes, release posts, `tags.yml`). Crowdin shows a string that repeats in many files only once, so repeated headings (Events, Methods, "Process:", Stack Changes…) were counted in the published ja docs and blog instead. Where approved usage was split, thin or wrong, the entry is marked (model decision) and follows Japanese technical-writing conventions (JTF, Microsoft ja style guide, MDN/Node.js ja).
 
-**Terminology**
+#### Terminology
 
-| English                                | Japanese                                                                                                                                                                                                                                                                    |
-| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| main process                           | メインプロセス                                                                                                                                                                                                                                                              |
-| renderer process / renderer            | レンダラープロセス / レンダラー (never レンダラ)                                                                                                                                                                                                                            |
-| preload script                         | プリロードスクリプト (never プレロード)                                                                                                                                                                                                                                     |
-| utility process                        | ユーティリティプロセス (`utilityProcess` stays as code)                                                                                                                                                                                                                     |
-| context isolation                      | コンテキストの分離; "context-isolated" = コンテキストが分離された. Not コンテキストイソレーション or コンテキスト隔離.                                                                                                                                                      |
-| sandbox / sandboxed                    | サンドボックス / サンドボックス化された                                                                                                                                                                                                                                     |
-| code signing / notarization            | コード署名 / 公証                                                                                                                                                                                                                                                           |
-| native module / native addon           | ネイティブモジュール / ネイティブアドオン                                                                                                                                                                                                                                   |
-| wrapper / to wrap                      | ラッパー / ラップする                                                                                                                                                                                                                                                       |
-| callback (prose)                       | コールバック (`callback` stays when it's a parameter name)                                                                                                                                                                                                                  |
-| thread / thread-safe                   | スレッド / スレッドセーフ (model decision: no approved evidence; matches published ja docs and MDN)                                                                                                                                                                         |
-| process / child process                | プロセス / 子プロセス                                                                                                                                                                                                                                                       |
-| garbage collection / garbage-collected | ガベージコレクション / ガベージコレクトされる (model decision: no approved evidence; published ja docs use these)                                                                                                                                                           |
-| support (verb)                         | サポートする; "added support for X" = X のサポートを追加しました. Use 対応 only for "compatible with".                                                                                                                                                                      |
-| breaking change(s)                     | 破壊的変更                                                                                                                                                                                                                                                                  |
-| deprecated / to deprecate              | 非推奨 / 非推奨になる (`_非推奨_`, heading "非推奨: X"). Never 廃止 (that means "removed").                                                                                                                                                                                 |
-| feature                                | 機能                                                                                                                                                                                                                                                                        |
-| release (noun / verb)                  | リリース / リリースする                                                                                                                                                                                                                                                     |
-| stable / beta / alpha / nightly        | 安定版 / ベータ版 / アルファ版 / ナイトリー版 (model decision: nightly is split between ナイトリー and "nightly" in published docs; ナイトリー版 matches the other channel names)                                                                                           |
-| major version                          | メジャーバージョン                                                                                                                                                                                                                                                          |
-| end-of-life / end of support           | サポート終了                                                                                                                                                                                                                                                                |
-| frameless window                       | フレームレスウインドウ                                                                                                                                                                                                                                                      |
-| window                                 | ウインドウ (315 of 399 approved uses); don't write ウィンドウ in new strings                                                                                                                                                                                                |
-| taskbar / system tray                  | タスクバー / システムトレイ; Windows-only context: 通知領域. `Tray` stays. (model decision: approved evidence is thin; システムトレイ for cross-platform text, 通知領域 as Microsoft's Windows term)                                                                        |
-| Dock (macOS)                           | Dock (macOS's own Japanese UI name)                                                                                                                                                                                                                                         |
-| clipboard                              | クリップボード                                                                                                                                                                                                                                                              |
-| crash reporter                         | クラッシュレポーター (`crashReporter` stays as code)                                                                                                                                                                                                                        |
-| CLI switch / Chromium or V8 flag       | コマンドラインスイッチ (or スイッチ) / フラグ                                                                                                                                                                                                                               |
-| bug / GitHub issue                     | バグ / Issue (capitalised, as in GitHub's ja UI: "Issue を作成", "Issue トラッカー"). A non-GitHub "issue" (a problem) is 問題.                                                                                                                                             |
-| pull request                           | プルリクエスト; keep "PR" if the English says PR.                                                                                                                                                                                                                           |
-| maintainer / contributor               | メンテナー / コントリビューター                                                                                                                                                                                                                                             |
-| upstream                               | 上流 ("上流の開発", "上流の Chromium")                                                                                                                                                                                                                                      |
-| userland                               | ユーザーランド (`electron-userland` stays as a name)                                                                                                                                                                                                                        |
-| app / application                      | アプリ / アプリケーション: follow the English word                                                                                                                                                                                                                          |
-| desktop app / cross-platform           | デスクトップアプリ / クロスプラットフォーム                                                                                                                                                                                                                                 |
-| web contents / web page                | ウェブコンテンツ / ウェブページ (ウェブ, not Web, in prose; `webContents` stays as code)                                                                                                                                                                                    |
-| Promise (prose)                        | Promise (Latin, not プロミス). "resolves with X" = X で解決されます / "a Promise that resolves with X" = X で解決される Promise; "rejects" = 拒否されます. (model decision: approved strings split between 解決 and 実行; 実行 is wrong, and 解決/拒否 is MDN ja's wording) |
-| default / by default                   | デフォルト / デフォルトで; in "Defaults to X" use 省略値 (see Docs house style)                                                                                                                                                                                             |
-| extension (Chrome)                     | 拡張機能                                                                                                                                                                                                                                                                    |
-| DevTools                               | DevTools, including "Chrome DevTools Protocol". Never デベロッパーツール.                                                                                                                                                                                                   |
-| token / prompt (LLM)                   | トークン / プロンプト                                                                                                                                                                                                                                                       |
-| meetup, Tech Talk                      | keep in English                                                                                                                                                                                                                                                             |
-| showcase (tag label)                   | 事例紹介                                                                                                                                                                                                                                                                    |
+| English                                | Japanese                                                                                                                                                                    |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| main process                           | メインプロセス                                                                                                                                                              |
+| renderer process / renderer            | レンダラープロセス / レンダラー (never レンダラ)                                                                                                                            |
+| preload script                         | プリロードスクリプト (never プレロード)                                                                                                                                     |
+| utility process                        | ユーティリティプロセス (`utilityProcess` stays as code)                                                                                                                     |
+| context isolation                      | コンテキストの分離; "context-isolated" = コンテキストが分離された. Not コンテキストイソレーション or コンテキスト隔離.                                                      |
+| sandbox / sandboxed                    | サンドボックス / サンドボックス化された                                                                                                                                     |
+| code signing / notarization            | コード署名 / 公証                                                                                                                                                           |
+| native module / native addon           | ネイティブモジュール / ネイティブアドオン                                                                                                                                   |
+| wrapper / to wrap                      | ラッパー / ラップする                                                                                                                                                       |
+| callback (prose)                       | コールバック (`callback` stays when it's a parameter name)                                                                                                                  |
+| thread / thread-safe                   | スレッド / スレッドセーフ (model decision)                                                                                                                                  |
+| process / child process                | プロセス / 子プロセス                                                                                                                                                       |
+| garbage collection / garbage-collected | ガベージコレクション / ガベージコレクトされる (model decision)                                                                                                              |
+| support (verb)                         | サポートする; "added support for X" = X のサポートを追加しました. Use 対応 only for "compatible with".                                                                      |
+| breaking change(s)                     | 破壊的変更                                                                                                                                                                  |
+| deprecated / to deprecate              | 非推奨 / 非推奨になる (`_非推奨_`, heading "非推奨: X"). Never 廃止 (that means "removed").                                                                                 |
+| feature                                | 機能                                                                                                                                                                        |
+| release (noun / verb)                  | リリース / リリースする                                                                                                                                                     |
+| stable / beta / alpha / nightly        | 安定版 / ベータ版 / アルファ版 / ナイトリー版 (model decision)                                                                                                              |
+| major version                          | メジャーバージョン                                                                                                                                                          |
+| end-of-life / end of support           | サポート終了                                                                                                                                                                |
+| frameless window                       | フレームレスウインドウ                                                                                                                                                      |
+| window                                 | ウインドウ; don't write ウィンドウ in new strings                                                                                                                           |
+| taskbar / system tray                  | タスクバー / システムトレイ; Windows-only context: 通知領域. `Tray` stays. (model decision)                                                                                 |
+| Dock (macOS)                           | Dock (macOS's own Japanese UI name)                                                                                                                                         |
+| clipboard                              | クリップボード                                                                                                                                                              |
+| crash reporter                         | クラッシュレポーター (`crashReporter` stays as code)                                                                                                                        |
+| CLI switch / Chromium or V8 flag       | コマンドラインスイッチ (or スイッチ) / フラグ                                                                                                                               |
+| bug / GitHub issue                     | バグ / Issue (capitalised, as in GitHub's ja UI: "Issue を作成", "Issue トラッカー"). A non-GitHub "issue" (a problem) is 問題.                                             |
+| pull request                           | プルリクエスト; keep "PR" if the English says PR.                                                                                                                           |
+| maintainer / contributor               | メンテナー / コントリビューター                                                                                                                                             |
+| upstream                               | 上流 ("上流の開発", "上流の Chromium")                                                                                                                                      |
+| userland                               | ユーザーランド (`electron-userland` stays as a name)                                                                                                                        |
+| app / application                      | アプリ / アプリケーション: follow the English word                                                                                                                          |
+| desktop app / cross-platform           | デスクトップアプリ / クロスプラットフォーム                                                                                                                                 |
+| web contents / web page                | ウェブコンテンツ / ウェブページ (ウェブ, not Web, in prose; `webContents` stays as code)                                                                                    |
+| Promise (prose)                        | Promise (Latin, not プロミス). "resolves with X" = X で解決されます / "a Promise that resolves with X" = X で解決される Promise; "rejects" = 拒否されます. (model decision) |
+| default / by default                   | デフォルト / デフォルトで; in "Defaults to X" use 省略値 (see Docs house style)                                                                                             |
+| extension (Chrome)                     | 拡張機能                                                                                                                                                                    |
+| DevTools                               | DevTools, including "Chrome DevTools Protocol". Never デベロッパーツール.                                                                                                   |
+| token / prompt (LLM)                   | トークン / プロンプト                                                                                                                                                       |
+| meetup, Tech Talk                      | keep in English                                                                                                                                                             |
+| showcase (tag label)                   | 事例紹介                                                                                                                                                                    |
 
-**Docs house style**
+<details>
+<summary>Notes for reviewers: evidence and model decisions in this table</summary>
+
+- **thread / thread-safe:** No approved evidence; matches published ja docs and MDN.
+- **garbage collection / garbage-collected:** No approved evidence; published ja docs use these.
+- **stable / beta / alpha / nightly:** Nightly is split between ナイトリー and "nightly" in published docs; ナイトリー版 matches the other channel names.
+- **window:** 315 of 399 approved uses.
+- **taskbar / system tray:** Approved evidence is thin; システムトレイ for cross-platform text, 通知領域 as Microsoft's Windows term.
+- **Promise (prose):** Approved strings split between 解決 and 実行; 実行 is wrong, and 解決/拒否 is MDN ja's wording.
+
+</details>
+
+#### Docs house style
 
 - Section headings:
   - イベント, インスタンスイベント
@@ -252,7 +303,7 @@ Evidence: 4,752 approved ja strings across 26 files (UI, API pages, tutorials, g
   - "Returns `T` - …" = "戻り値 `T` - …". Write the description as a noun phrase ending in 。 ("戻り値 `boolean` - ウインドウが表示されているかどうか。"). Never leave "Returns" in English.
   - "Returns:" (the event-arguments list) = "戻り値:". This is literally "return value", but it is used everywhere (198 published headings), so keep it for consistency.
   - "Emitted when …" = "…ときに発生します。" (67 of 98). Don't use 発行されます or 生成されます. "Emitted once when …" = "…ときに一度だけ発生します。"
-  - "Fired when …" (webview-tag) = "…ときに発生します。", the same as "Emitted when".
+  - "Fired when …" (in webview-tag.md) = "…ときに発生します。", the same as "Emitted when".
   - "(optional)" = "(任意)", with half-width parentheses and a space before it: "`path` string (任意)". Never leave "(optional)" in English.
   - "Defaults to X." = "省略値は X です。" (18 of 20 approved). Use this when a parameter description ends in a noun phrase too.
 - Inline tags: `_実験的_`, `_非推奨_` (the `<em>` forms in Crowdin are `<em>実験的</em>` and `<em>非推奨</em>`). Follow Part 2 and keep `_Readonly_` and the platform tags in English. Approved strings that translate them as 読み出し専用 are legacy, so don't copy them.
@@ -260,7 +311,7 @@ Evidence: 4,752 approved ja strings across 26 files (UI, API pages, tutorials, g
   - "破壊的な API の変更 (X.0)"; "Planned Breaking API Changes (X.0)" = "破壊的な API の変更予定 (X.0)" (model decision: no evidence; adds 予定 for "planned")
   - "削除: X", "非推奨: X", "動作変更: X", "API 変更: X", "省略値変更: X". Use a half-width colon and one space. Never use 非推奨化: or "削除した X".
   - "Types of Breaking Changes" = "破壊的変更の種別"
-- Notes and abbreviations:
+- Abbreviations and notes:
   - "**Note:**" = "**注:**" (model decision: approved strings mix 注意, 注: and 注釈; 注: is the published docs' majority, and 注意 is closer to "caution")
   - "Note that …" = "…ことに注意してください。"
   - The UI admonition label "Note" is 注釈 (code.json). Keep `[!NOTE]` and the other alert markers unchanged.
@@ -269,7 +320,7 @@ Evidence: 4,752 approved ja strings across 26 files (UI, API pages, tutorials, g
   - "See also:" = "関連項目:"; "see X for details" = "詳細は X をご参照ください。"
 - Default menu names in prose: ファイル, 編集, 表示, ウインドウ, ヘルプ. Keep them in English inside code. Never translate a UI label that is inside `<code>`, even when it names a macOS or Windows setting.
 
-**Blog house style**
+#### Blog house style
 
 - "Electron X.0.0 がリリースされました!"
 - "Electron チームは、Electron X.0.0 のリリース発表にワクワクしています!" is the established opening line, used in every post.
@@ -287,11 +338,11 @@ Evidence: 4,752 approved ja strings across 26 files (UI, API pages, tutorials, g
 - Timeline rows: "E41 (Feb'26)" = "E41 (2026 年 2 月)".
 - `tags.yml`: keep the wrapping ASCII single quotes ('…'). Never replace them with 「」.
 
-**Website UI**
+#### Website UI
 
 - Use short verb-stem or noun labels: 閉じる, 検索, コピー, 再試行, サイドバーを開く. Don't use katakana calques like クローズ, and don't write full sentences ending in ください on buttons.
 
-**Typography and register**
+#### Typography and register
 
 - Register:
   - Prose uses です/ます (95% of approved sentences).
@@ -307,7 +358,7 @@ Evidence: 4,752 approved ja strings across 26 files (UI, API pages, tutorials, g
 - Katakana long vowel: follow the Mozilla Japan rule that MDN ja uses (the same as Microsoft's), with no exceptions:
   - Words ending in -er, -or, -ar, -cy, -ry, -gy, -xy **add** ー: ブラウザー, ハンドラー, パラメーター, ヘッダー, フォルダー, エディター, マネージャー, プロバイダー, リゾルバー, メンテナー, コンピューター, プロセッサー, ドライバー, プリンター, ユーザー, サーバー, レンダラー, ラッパー, リスナー, コンテナー, インストーラー, メモリー, ディレクトリー, ライブラリー, エントリー, カテゴリー, クエリー, バイナリー, リポジトリー, レジストリー, プロキシー, ポリシー.
   - Words ending in -ear, -eer, -re, -ty, -dy **don't**: エンジニア, ソフトウェア, ハードウェア, プロパティ, セキュリティ, ユーティリティ, アクセシビリティ, ボディ.
-  - Approved strings mix both spellings (e.g. ユーザー 93 / ユーザ 56). Write the MDN form in new strings; existing ones are fixed in a later pass, not one by one.
+  - Approved strings mix both spellings (e.g. ユーザー 93 / ユーザ 56). Write the MDN form in new strings. Don't fix existing strings one by one: they will be fixed together later.
 - Quotes:
   - Quoted UI labels and quoted terms take 「」: コンテキストメニューの「検索」, 「実験的」機能.
   - Don't use ASCII "…" around Japanese words.
@@ -318,10 +369,19 @@ Evidence: 4,752 approved ja strings across 26 files (UI, API pages, tutorials, g
   - Latin units attach directly: 40px, 500ms, 20%.
   - Ellipsis: keep "..." as in the English.
 
-**Pitfalls** (seen in approved strings; don't copy them)
+#### Cross-page decisions
+
+These were settled while the Japanese docs were translated, and apply on every page. Proofreaders check translations against them.
+
+- discoverable credential → 検出可能な認証情報; relying party → リライングパーティ; authenticator → 認証器.
+- Links and inline tags next to Japanese text get a half-width space on both sides, except next to 、。「」 ("詳細は [クラッシュレポート](…) をご参照ください"). Mozilla Japan requires this, and 96% of existing ja strings do it (1,667 vs 72). For the same reason, a line break next to link or tag markup is fine, but a break or space between two plain Japanese characters is not.
+- your app (as opposed to an app shim) → アプリ本体; app shim → アプリシム.
+- opener (window.open) → 開き元; embedder (webview) → 埋め込みページ.
+
+#### Pitfalls in approved strings (don't copy them)
 
 - Translating or changing text inside code spans: `<code>Secure Keyboard Entry</code>` became `<code>キーボード入力のセキュリティを保護</code>` (7574931), `<code>preload</code>` became `<code>プレロード</code>` (7598326), `Referer` became `Referrer` (7572587), and a space was added inside `<code> webSecurity</code>` (7320604).
-- Editing code blocks, which must be byte-identical apart from comments: a `;` was added (7613439).
+- Editing code blocks, which must stay exactly the same apart from comments: a `;` was added (7613439).
 - Localising URLs: MDN `en-US` was changed to `ja` (7603017). Keep every URL exactly.
 - Promise and event verbs: "resolves" became 実行されます (7603933), and "emitted" became 生成されます or 発行されます (7603403). Use 解決されます and 発生します.
 - Leaving English behind or mixing it in: "Returns" (7603791), "(optional)" (7573849), "renderer processが" (7604405).
@@ -334,85 +394,100 @@ Evidence: 4,752 approved ja strings across 26 files (UI, API pages, tutorials, g
 - `tags.yml` quotes replaced by 「」 (7612263), which breaks the YAML convention in Part 2.
 - No space between code and Japanese: "`app.isHardwareAccelerationEnabled()`を追加しました" (7612001).
 
-**Cross-page decisions (ja)** (settled during the ja translation run; reviewers apply these)
-
-- discoverable credential → 検出可能な認証情報; relying party → リライングパーティ; authenticator → 認証器.
-- Links and inline tags next to Japanese text get a half-width space on both sides, except next to 、。「」 ("詳細は [クラッシュレポート](…) をご参照ください"), as Mozilla Japan requires and 96% of existing ja strings do (1,667 vs 72). A line break next to link or tag markup is fine for the same reason; a break or space between two plain Japanese characters is not.
-- your app (as opposed to an app shim) → アプリ本体; app shim → アプリシム.
-- opener (window.open) → 開き元; embedder (webview) → 埋め込みページ.
-
 ### Simplified Chinese (zh-CN)
 
-Evidence base: 1,979 approved zh-CN strings across 26 files (UI, API pages, tutorials, glossary, breaking-changes, release posts). Entries marked `(model decision: …)` are not settled by approved usage (thin, split or wrong) and follow Simplified Chinese technical-writing conventions (中文文案排版指北, Microsoft zh-CN style guide, MDN / Node.js / Vue Chinese docs).
+Based on 1,979 approved zh-CN strings across 26 files (UI, API pages, tutorials, glossary, breaking-changes, release posts). Where approved usage was thin, split or wrong, the entry is marked (model decision) and follows Simplified Chinese technical-writing conventions (中文文案排版指北, Microsoft zh-CN style guide, MDN / Node.js / Vue Chinese docs).
 
 Use Simplified characters and mainland (zh-CN) vocabulary only. Taiwan/Hong Kong terms are errors even when written in Simplified characters (see "Typography and register").
 
-**Terminology**
+#### Terminology
 
-| English                                                      | Simplified Chinese                                                                                                                                                                                                                                                  |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| main process                                                 | 主进程. Never 主线程 (that means "main thread").                                                                                                                                                                                                                    |
-| renderer process / renderer                                  | 渲染进程 / 渲染器 ("in the renderer" → 在渲染器中). Not 渲染器进程. (model decision: approved usage splits 31 渲染器进程 / 27 渲染进程. 渲染进程 is the established Chromium/Electron Chinese term, used in API pages, security and context-isolation.)             |
-| preload script                                               | 预加载脚本                                                                                                                                                                                                                                                          |
-| utility process                                              | 实用进程 (`utilityProcess` stays as code). Not 工具进程, 实用程序进程 or English "utility process".                                                                                                                                                                 |
-| process (in general)                                         | 进程. Never 流程 or 过程 for an OS process. "Processes in Electron" → Electron 中的进程.                                                                                                                                                                            |
-| context isolation                                            | 上下文隔离                                                                                                                                                                                                                                                          |
-| sandbox / sandboxed / sandboxing                             | 沙盒 / 沙盒化的 / 沙盒化 ("process sandboxing" → 进程沙盒化). Not 沙箱.                                                                                                                                                                                             |
-| code signing / notarization                                  | 代码签名 / 公证                                                                                                                                                                                                                                                     |
-| native module / native addon                                 | 原生模块 / 原生插件 (model decision: only 2 approved hits. 原生 matches approved "native" usage, 19 of 27, and 插件 is Node.js Chinese docs' term for addons.) Not 本机模块 or 本地模块.                                                                            |
-| native (adjective, OS-level)                                 | 原生 (原生菜单, 原生主题). Not 本机 or 本地.                                                                                                                                                                                                                        |
-| wrapper / to wrap                                            | 封装 / 封装 (noun: 封装层 when needed). "wrap paths in quotes" → 用引号包裹路径. (model decision: approved 封装 1, 包装 2, 包装器 1. 封装 is the usual programming term.)                                                                                           |
-| callback (prose)                                             | 回调函数 (回调 in compounds: 回调参数). `callback` stays when it's a parameter name.                                                                                                                                                                                |
-| listener / handler                                           | 监听器 / 处理函数 (model decision: approved usage is scattered across 处理函数/处理程序/处理器/handler, and listener/监听器/侦听器. Pick one each. 侦听器 is the Taiwan/Microsoft-legacy form.)                                                                     |
-| thread / thread-safe                                         | 线程 / 线程安全 (model decision: no approved evidence, standard term)                                                                                                                                                                                               |
-| child process                                                | 子进程                                                                                                                                                                                                                                                              |
-| garbage collection                                           | 垃圾回收 ("被垃圾回收") (model decision: no approved evidence. V8 and JS Chinese docs use this, not 垃圾收集.)                                                                                                                                                      |
-| support (verb/noun)                                          | 支持 / 支持. Never 支援 (Taiwan usage). "X is no longer supported" → 不再支持 X.                                                                                                                                                                                    |
-| breaking change(s)                                           | 重大更改 (not 破坏性变更, 突破性变化, 重大变更)                                                                                                                                                                                                                     |
-| deprecated / deprecation                                     | 已弃用 / 弃用 ("deprecation warning" → 弃用警告). Not 废弃, 过时 or 不推荐.                                                                                                                                                                                         |
-| experimental                                                 | 实验性 (实验性功能, 实验性 API)                                                                                                                                                                                                                                     |
-| feature                                                      | 功能. Use 特性 only for web-platform or Chromium/Blink feature switches (`enableBlinkFeatures`, "Custom Web Features" → 自定义 Web 特性).                                                                                                                           |
-| release (noun) / to release                                  | 版本 / 发布 ("release notes" → 发布说明 (model decision: no consistent approved form. Approved has 更新日志 once.))                                                                                                                                                 |
-| stable / beta / alpha / nightly                              | 稳定版 / beta / alpha / nightly. Keep the channel names in Latin, because 测试版 can't tell alpha and beta apart (model decision).                                                                                                                                  |
-| end-of-life / end of support                                 | 生命周期结束 / 终止支持 ("End of Support for 29.x.y" → 终止对 29.x.y 的支持)                                                                                                                                                                                        |
-| frameless window                                             | 无边框窗口 (model decision: no approved evidence, standard Electron Chinese term)                                                                                                                                                                                   |
-| taskbar / system tray                                        | 任务栏 / 系统托盘 (`Tray` stays)                                                                                                                                                                                                                                    |
-| dock (macOS)                                                 | Dock                                                                                                                                                                                                                                                                |
-| clipboard                                                    | 剪贴板 (not 剪切板)                                                                                                                                                                                                                                                 |
-| crash reporter                                               | 崩溃报告器 (`crashReporter` stays) (model decision: no approved evidence)                                                                                                                                                                                           |
-| CLI switch / Chromium or V8 flag                             | 命令行开关 / 标志 ("Chromium flag" → Chromium 标志). Not 参数.                                                                                                                                                                                                      |
-| GitHub issue                                                 | issue ("提交 issue"). Generic "security issue" → 安全问题. (model decision: approved evidence is only generic "issue" → 问题. Chinese developer docs keep "issue" for the GitHub object.)                                                                           |
-| issue tracker                                                | issue 跟踪器 (model decision)                                                                                                                                                                                                                                       |
-| pull request                                                 | pull request (PR) (model decision: no approved evidence. Keeping it in English is the norm in Chinese open-source docs, and 拉取请求 is a calque.)                                                                                                                  |
-| maintainer / contributor                                     | 维护者 / 贡献者 (贡献者: model decision, no approved evidence)                                                                                                                                                                                                      |
-| upstream                                                     | 上游                                                                                                                                                                                                                                                                |
-| userland                                                     | userland (keep in English)                                                                                                                                                                                                                                          |
-| app / application / desktop app                              | 应用 / 应用 (应用程序 only where 应用 alone reads oddly) / 桌面应用. (Approved prose: 应用 95, 应用程序 35.)                                                                                                                                                        |
-| cross-platform                                               | 跨平台                                                                                                                                                                                                                                                              |
-| web contents (prose)                                         | web contents (keep in English, lowercase. `webContents` / `WebContents` stay as code). Generic "page contents" → 网页内容.                                                                                                                                          |
-| web page                                                     | 网页 (not web 页面)                                                                                                                                                                                                                                                 |
-| frame                                                        | frame (keep in English when it means a web frame. "main frame" → main frame). Never 框架 (that means "framework").                                                                                                                                                  |
-| session                                                      | 会话 in prose, `session` / `Session` as code                                                                                                                                                                                                                        |
-| Promise (prose)                                              | Promise (keep in English, as in approved strings). States follow MDN zh-CN: 待定 (pending), 已兑现 (fulfilled), 已拒绝 (rejected), 已敲定 (settled). "resolves with X" → 解析为 X. "rejects" → 拒绝. (model decision: approved strings mix resolve/完成/解析/解决.) |
-| token / prompt (LLM)                                         | token / 提示词 (model decision: no approved evidence. "token" is kept in Chinese AI docs, and 提示词 is the established term. An auth token → 令牌.)                                                                                                                |
-| inter-process communication                                  | 进程间通信 (IPC)                                                                                                                                                                                                                                                    |
-| DevTools / webview                                           | DevTools / webview (keep)                                                                                                                                                                                                                                           |
-| packaging / distribution                                     | 打包 / 分发                                                                                                                                                                                                                                                         |
-| repository                                                   | 仓库 (not 存储库, a Microsoft-ism) (model decision: approved 2 / 2 split)                                                                                                                                                                                           |
-| meetup, Tech Talk                                            | keep in English                                                                                                                                                                                                                                                     |
-| showcase (tag label)                                         | 案例展示                                                                                                                                                                                                                                                            |
-| Google Summer of Code and other program, event or talk names | keep in English (Part 1 rule 5)                                                                                                                                                                                                                                     |
+| English                                                      | Simplified Chinese                                                                                                                                                                                                    |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| main process                                                 | 主进程. Never 主线程 (that means "main thread").                                                                                                                                                                      |
+| renderer process / renderer                                  | 渲染进程 / 渲染器 ("in the renderer" → 在渲染器中). Not 渲染器进程. (model decision)                                                                                                                                  |
+| preload script                                               | 预加载脚本                                                                                                                                                                                                            |
+| utility process                                              | 实用进程 (`utilityProcess` stays as code). Not 工具进程, 实用程序进程 or English "utility process".                                                                                                                   |
+| process (in general)                                         | 进程. Never 流程 or 过程 for an OS process. "Processes in Electron" → Electron 中的进程.                                                                                                                              |
+| context isolation                                            | 上下文隔离                                                                                                                                                                                                            |
+| sandbox / sandboxed / sandboxing                             | 沙盒 / 沙盒化的 / 沙盒化 ("process sandboxing" → 进程沙盒化). Not 沙箱.                                                                                                                                               |
+| code signing / notarization                                  | 代码签名 / 公证                                                                                                                                                                                                       |
+| native module / native addon                                 | 原生模块 / 原生插件 (model decision). Not 本机模块 or 本地模块.                                                                                                                                                       |
+| native (adjective, OS-level)                                 | 原生 (原生菜单, 原生主题). Not 本机 or 本地.                                                                                                                                                                          |
+| wrapper / to wrap                                            | 封装 / 封装 (noun: 封装层 when needed). "wrap paths in quotes" → 用引号包裹路径. (model decision)                                                                                                                     |
+| callback (prose)                                             | 回调函数 (回调 in compounds: 回调参数). `callback` stays when it's a parameter name.                                                                                                                                  |
+| listener / handler                                           | 监听器 / 处理函数 (model decision)                                                                                                                                                                                    |
+| thread / thread-safe                                         | 线程 / 线程安全 (model decision)                                                                                                                                                                                      |
+| child process                                                | 子进程                                                                                                                                                                                                                |
+| garbage collection                                           | 垃圾回收 ("被垃圾回收") (model decision)                                                                                                                                                                              |
+| support (verb/noun)                                          | 支持 / 支持. Never 支援 (Taiwan usage). "X is no longer supported" → 不再支持 X.                                                                                                                                      |
+| breaking change(s)                                           | 重大更改 (not 破坏性变更, 突破性变化, 重大变更)                                                                                                                                                                       |
+| deprecated / deprecation                                     | 已弃用 / 弃用 ("deprecation warning" → 弃用警告). Not 废弃, 过时 or 不推荐.                                                                                                                                           |
+| experimental                                                 | 实验性 (实验性功能, 实验性 API)                                                                                                                                                                                       |
+| feature                                                      | 功能. Use 特性 only for web-platform or Chromium/Blink feature switches (`enableBlinkFeatures`, "Custom Web Features" → 自定义 Web 特性).                                                                             |
+| release (noun) / to release                                  | 版本 / 发布 ("release notes" → 发布说明 (model decision))                                                                                                                                                             |
+| stable / beta / alpha / nightly                              | 稳定版 / beta / alpha / nightly. Keep the channel names in Latin, because 测试版 can't tell alpha and beta apart (model decision).                                                                                    |
+| end-of-life / end of support                                 | 生命周期结束 / 终止支持 ("End of Support for 29.x.y" → 终止对 29.x.y 的支持)                                                                                                                                          |
+| frameless window                                             | 无边框窗口 (model decision)                                                                                                                                                                                           |
+| taskbar / system tray                                        | 任务栏 / 系统托盘 (`Tray` stays)                                                                                                                                                                                      |
+| dock (macOS)                                                 | Dock                                                                                                                                                                                                                  |
+| clipboard                                                    | 剪贴板 (not 剪切板)                                                                                                                                                                                                   |
+| crash reporter                                               | 崩溃报告器 (`crashReporter` stays) (model decision)                                                                                                                                                                   |
+| CLI switch / Chromium or V8 flag                             | 命令行开关 / 标志 ("Chromium flag" → Chromium 标志). Not 参数.                                                                                                                                                        |
+| GitHub issue                                                 | issue ("提交 issue"). Generic "security issue" → 安全问题. (model decision)                                                                                                                                           |
+| issue tracker                                                | issue 跟踪器 (model decision)                                                                                                                                                                                         |
+| pull request                                                 | pull request (PR) (model decision)                                                                                                                                                                                    |
+| maintainer / contributor                                     | 维护者 / 贡献者 (贡献者: model decision)                                                                                                                                                                              |
+| upstream                                                     | 上游                                                                                                                                                                                                                  |
+| userland                                                     | userland (keep in English)                                                                                                                                                                                            |
+| app / application / desktop app                              | 应用 / 应用 (应用程序 only where 应用 alone reads oddly) / 桌面应用.                                                                                                                                                  |
+| cross-platform                                               | 跨平台                                                                                                                                                                                                                |
+| web contents (prose)                                         | web contents (keep in English, lowercase. `webContents` / `WebContents` stay as code). Generic "page contents" → 网页内容.                                                                                            |
+| web page                                                     | 网页 (not web 页面)                                                                                                                                                                                                   |
+| frame                                                        | frame (keep in English when it means a web frame. "main frame" → main frame). Never 框架 (that means "framework").                                                                                                    |
+| session                                                      | 会话 in prose, `session` / `Session` as code                                                                                                                                                                          |
+| Promise (prose)                                              | Promise (keep in English, as in approved strings). States follow MDN zh-CN: 待定 (pending), 已兑现 (fulfilled), 已拒绝 (rejected), 已敲定 (settled). "resolves with X" → 解析为 X. "rejects" → 拒绝. (model decision) |
+| token / prompt (LLM)                                         | token / 提示词 (model decision). An auth token → 令牌.                                                                                                                                                                |
+| inter-process communication                                  | 进程间通信 (IPC)                                                                                                                                                                                                      |
+| DevTools / webview                                           | DevTools / webview (keep)                                                                                                                                                                                             |
+| packaging / distribution                                     | 打包 / 分发                                                                                                                                                                                                           |
+| repository                                                   | 仓库 (not 存储库, a Microsoft-ism) (model decision)                                                                                                                                                                   |
+| meetup, Tech Talk                                            | keep in English                                                                                                                                                                                                       |
+| showcase (tag label)                                         | 案例展示                                                                                                                                                                                                              |
+| Google Summer of Code and other program, event or talk names | keep in English (Part 1, "Never translate")                                                                                                                                                                           |
 
 Instance, property, method, option, parameter and argument, event, module and structure are 实例, 属性, 方法, 选项, 参数, 事件, 模块 and 结构. API type names (`string`, `Integer`, `Object`, `Function`) stay in English even when they aren't in backticks (`<code>params</code> Object`).
 
-**Docs house style**
+<details>
+<summary>Notes for reviewers: evidence and model decisions in this table</summary>
+
+- **renderer process / renderer:** Approved usage splits 31 渲染器进程 / 27 渲染进程. 渲染进程 is the established Chromium/Electron Chinese term, used in API pages, security and context-isolation.
+- **native module / native addon:** Only 2 approved hits. 原生 matches approved "native" usage, 19 of 27, and 插件 is Node.js Chinese docs' term for addons.
+- **wrapper / to wrap:** Approved 封装 1, 包装 2, 包装器 1. 封装 is the usual programming term.
+- **listener / handler:** Approved usage is scattered across 处理函数/处理程序/处理器/handler, and listener/监听器/侦听器. Pick one each. 侦听器 is the Taiwan/Microsoft-legacy form.
+- **thread / thread-safe:** No approved evidence, standard term.
+- **garbage collection:** No approved evidence. V8 and JS Chinese docs use this, not 垃圾收集.
+- **release (noun) / to release:** No consistent approved form. Approved has 更新日志 once.
+- **frameless window:** No approved evidence, standard Electron Chinese term.
+- **crash reporter:** No approved evidence.
+- **GitHub issue:** Approved evidence is only generic "issue" → 问题. Chinese developer docs keep "issue" for the GitHub object.
+- **pull request:** No approved evidence. Keeping it in English is the norm in Chinese open-source docs, and 拉取请求 is a calque.
+- **maintainer / contributor:** No approved evidence for 贡献者.
+- **app / application / desktop app:** Approved prose: 应用 95, 应用程序 35.
+- **Promise (prose):** Approved strings mix resolve/完成/解析/解决.
+- **token / prompt (LLM):** No approved evidence. "token" is kept in Chinese AI docs, and 提示词 is the established term.
+- **repository:** Approved 2 / 2 split.
+
+</details>
+
+#### Docs house style
 
 - Section headings:
   - 事件, 实例事件
   - 方法, 实例方法, 静态方法
   - 属性, 实例属性, 静态属性
   - 示例, 用法, 平台相关的提示 (示例 and 用法: model decision. Approved 示例/例子 is 6/6, and 示例 is the heading norm.)
-- Patterns (API metadata lines use a **half-width colon plus a space**, matching the approved majority of "事件: " (50 vs 6). Only these labels get it: all other prose uses the full-width `：`):
+- Patterns. The API metadata labels below use a **half-width colon plus a space**, as in the approved majority of "事件: " (50 vs 6). Only these labels do; all other prose uses the full-width `：`.
   - "Event: 'ready'" → `事件: 'ready'`. (model decision: 58 approved strings leave the heading in English and 57 translate it. Translate, so it's consistent with 类 and the other languages.)
   - "Class: BrowserWindow" → `类: BrowserWindow`
   - "Process: [Main](…), [Renderer](…)" → `进程: [主进程](…), [渲染进程](…)` ("Utility" → 实用进程) (model decision: no approved evidence)
@@ -442,7 +517,7 @@ Instance, property, method, option, parameter and argument, event, module and st
 - Glossary headwords: translate (`main process` → 主进程). Keep the headword in English only for terms the table keeps (ASAR, IPC, userland, webview…). Translate link text in "See also" lines too.
 - **Line breaks:** Part 2 still applies, so keep the same number of `\n` and the same indentation. A soft line break between two Chinese characters renders as a stray space, so put each break at a boundary where a space is harmless: next to Latin text, a number or code, or just after full-width punctuation. Never put one between two Chinese characters. (model decision: 459 of 578 approved multi-line docs strings dropped the breaks entirely. Don't copy that.)
 
-**Blog house style**
+#### Blog house style
 
 - "Electron X.0.0 has been released!" → `Electron X.0.0 已发布！`
 - "The Electron team is excited to announce the release of Electron X.0.0!" → `Electron 团队很高兴地宣布 Electron X.0.0 正式发布！` (model decision: approved `很高兴发布了` is ungrammatical, and many copies put a space before `！`)
@@ -468,7 +543,7 @@ Instance, property, method, option, parameter and argument, event, module and st
 - `<sup>(Also in [v34.1.0](…))</sup>` → `<sup>（也已包含在 [v34.1.0](…) 中）</sup>`
 - `tags.yml`: keep the `'…'` YAML quotes. Inside them, quote with `“”` (no apostrophes needed).
 
-**Website UI**
+#### Website UI
 
 - Plural strings (`One post|{count} posts`): Chinese has a single plural form, and Docusaurus always uses the **first** form for zh-CN. Write one form with no `|`: `{count} 篇博文`.
 - Fixed labels:
@@ -480,9 +555,9 @@ Instance, property, method, option, parameter and argument, event, module and st
   - Previous / Next (doc pagination): 上一页 / 下一页 (model decision: approved 上一个 / 下一个 reads as "previous item")
 - Sidebar categories translate fully: "Main Process Modules" → 主进程模块, "Renderer Process Modules" → 渲染进程模块, "Testing And Debugging" → 测试和调试.
 
-**Typography and register**
+#### Typography and register
 
-- Register: use 你 for the reader in every content type, including UI, as MDN zh-CN requires (MDN, Vue, React and Node.js Chinese docs all use 你). Approved strings mostly use 您 (121 vs 61); write 你 in new strings, and existing ones are fixed in a later pass. Drop the pronoun where natural Chinese doesn't need it. Instructions use plain imperatives ("运行…", "添加…") or 请 + verb.
+- Register: use 你 for the reader in every content type, including UI, as MDN zh-CN requires (MDN, Vue, React and Node.js Chinese docs all use 你). Approved strings mostly use 您 (121 vs 61); write 你 in new strings. Don't fix existing strings one by one: they will be fixed together later. Drop the pronoun where natural Chinese doesn't need it. Instructions use plain imperatives ("运行…", "添加…") or 请 + verb.
 - Punctuation in Chinese sentences is full-width: `，。：；！？、` and `“”`. Never use a half-width `, . : ! ?` straight after a Chinese character (`此外, 在 macOS 上,` is wrong).
   - Exceptions: the API metadata labels above (`事件:`, `类:`, `进程:`, `返回:`), `(可选)`, the `-` separator in parameter lines, and anything inside code, URLs or Markdown syntax.
 - Markdown and link syntax always stays half-width: `[text](url)` must never become `[text]（url）`.
@@ -503,9 +578,9 @@ Instance, property, method, option, parameter and argument, event, module and st
   - Watch for Taiwan vocabulary: 支援→支持, 視窗→窗口, 程式→程序, 檔案→文件, 預設→默认, 物件→对象, 函式→函数, 資訊→信息, 網路→网络, 執行緒→线程, 記憶體→内存, 伺服器→服务器, 介面→接口/界面, 回呼→回调, 建立 (create)→创建, 作业系统→操作系统.
   - Watch for variant forms: 显着→显著, 剪切板→剪贴板, 封裝→封装.
 
-**Pitfalls in approved strings (don't copy them)**
+#### Pitfalls in approved strings (don't copy them)
 
-- Spaces or edits inside code spans, which break the byte-identical rule. 22 approved strings pad `<code> webSecurity </code>` (7025645). Others translate the code (`<code>级别</code>` 7553039, `<code> 屏幕保护程序 </code>` 7553043), change identifiers (`did-fail-load`→`did-finish-load` 7571469, `ipcMain`→`ipcRenderer` 7455936), drop code tags (7037875) or add backticks (7594356).
+- Spaces or edits inside code spans, which break the Part 1 rule that code spans stay exactly the same. 22 approved strings pad `<code> webSecurity </code>` (7025645). Others translate the code (`<code>级别</code>` 7553039, `<code> 屏幕保护程序 </code>` 7553043), change identifiers (`did-fail-load`→`did-finish-load` 7571469, `ipcMain`→`ipcRenderer` 7455936), drop code tags (7037875) or add backticks (7594356).
 - Altered version numbers: `` Node. js `20.16.2` `` for `` Node `20.16.0` `` (7594336), `` `026.0.6478.36` `` (7594384), `` `122.. 0.661.39` `` (7592708). Timeline labels also get renumbered: "E32 (Aug'24)" → `E26（24 年 8月）` (7592078).
 - Spaces next to full-width punctuation: about 78 strings, e.g. `事件： 'page-title-updated'` (7030945), `<code>none</code>， <code>normal</code>` (7553283), `Electron 30.0.0 ！` (7591956).
 - Half-width punctuation in Chinese sentences: `此外, 在 macOS 上, …` (7033911). A full-width parenthesis inside Markdown link syntax breaks the link: `[#24427]（https://…）` (7265534).
@@ -518,59 +593,86 @@ Instance, property, method, option, parameter and argument, event, module and st
 
 ### Spanish (es-ES)
 
-Evidence: 1,058 approved strings from 26 representative files. Approved usage was thin or inconsistent for many concepts, and a lot of approved strings contain serious errors (see **Pitfalls**). Entries marked _(model decision: …)_ follow RAE/Fundéu, the Microsoft Spanish localization style guide and MDN's Spanish docs, not the majority of approved strings. Where this section and an existing approved string disagree, this section wins.
+Based on 1,058 approved strings from 26 representative files. For many concepts, approved usage was thin or inconsistent, and many approved strings contain serious errors (see "Pitfalls in approved strings"). Entries marked (model decision) follow RAE/Fundéu, the Microsoft Spanish localization style guide and MDN's Spanish docs, not the majority of approved strings. Where this section and an existing approved string disagree, this section wins.
 
-**Terminology**
+#### Terminology
 
-| English                                 | Spanish                                                                                                                                                                                                                    |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| main process                            | proceso principal                                                                                                                                                                                                          |
-| renderer process                        | proceso de renderizado. "the renderer" on its own: "el proceso de renderizado", or "el renderizador" when it has to be short. Never "proceso renderer", "render process" or "proceso de representación".                   |
-| preload script                          | script de precarga (masc.)                                                                                                                                                                                                 |
-| utility process                         | proceso de utilidad _(model decision: no approved data; 3 of 4 unapproved strings use it, and it matches Chromium's Spanish UI, "Servicio de utilidad")_                                                                   |
-| context isolation                       | aislamiento de contexto. Not "aislamiento contextual".                                                                                                                                                                     |
-| sandbox / sandboxed                     | sandbox (masc., "el sandbox") / en sandbox, aislado en sandbox                                                                                                                                                             |
-| code signing / notarization             | firma de código / notarización                                                                                                                                                                                             |
-| native module / native addon            | módulo nativo / complemento nativo _(model decision for addon: Microsoft term for add-on)_                                                                                                                                 |
-| wrapper / to wrap                       | envoltorio / envolver _(model decision: only 1 approved string; MDN term)_                                                                                                                                                 |
-| callback (prose)                        | callback (masc., "el callback"). `callback` stays as code when it's a parameter name. Not "devolución de llamada".                                                                                                         |
-| thread / thread-safe                    | hilo / seguro para hilos _(model decision: no approved data; MDN term; Microsoft's "subproceso" gets confused with "proceso")_                                                                                             |
-| process / child process                 | proceso / proceso hijo _(model decision: unapproved strings split 2–2 with "proceso secundario"; "hijo" matches Node's `child_process` and parent/child wording)_                                                          |
-| garbage collection                      | recolección de basura; "recolector de basura" (garbage collector); "liberado por el recolector de basura" _(model decision: no data; MDN term)_                                                                            |
-| support (verb)                          | admitir, ser compatible con; noun: compatibilidad ("Se añadió compatibilidad con X"). Never "soportar" or "dar soporte a". _(model decision: approved strings split; Fundéu calls "soportar" in this sense an anglicism)_  |
-| breaking change(s)                      | cambio(s) incompatible(s) _(model decision: approved strings use "cambio de ruptura" (a calque), "Cambios notables" and one nonsense string; Microsoft's "cambio importante" loses the meaning that existing code breaks)_ |
-| deprecated / to deprecate / deprecation | obsoleto, obsoleta / marcar como obsoleto / obsolescencia ("advertencia de obsolescencia"). Never "deprecado", "desaprobado" or "en desuso".                                                                               |
-| feature                                 | característica. "funcionalidad" is fine for "functionality".                                                                                                                                                               |
-| release (a version) / to release        | versión / publicar, lanzar; the act of releasing: "lanzamiento". Never "liberar" or "release".                                                                                                                             |
-| stable / beta / alpha / nightly         | estable / beta / alfa / nightly _(model decision for alfa: RAE spelling; version strings such as `-alpha.1` stay as code)_                                                                                                 |
-| end-of-life / end of support            | fin de vida útil / fin del soporte _(model decision: no approved data)_. Release-post heading: see Blog.                                                                                                                   |
-| frameless window                        | ventana sin marco                                                                                                                                                                                                          |
-| taskbar / system tray                   | barra de tareas (plural "tareas") / bandeja del sistema (`Tray` stays) _(model decision for tray: no approved data; more widely understood than Microsoft's "área de notificación")_                                       |
-| clipboard                               | portapapeles (masc., invariable)                                                                                                                                                                                           |
-| crash / crash report / crash reporter   | fallo, "fallar" or "dejar de funcionar" / informe de fallos / notificador de fallos (`crashReporter` when it means the module) _(model decision: approved strings use the anglicism "crashear")_                           |
-| CLI switch / Chromium, V8 or Node flag  | modificador (de línea de comandos) / flag (masc., "el flag"). Never "interruptor" or "bandera". _(model decision: approved strings use "bandera" and "interruptor", literal calques; "modificador" is the Microsoft term)_ |
-| bug / issue tracker                     | error / sistema de seguimiento de problemas                                                                                                                                                                                |
-| GitHub issue                            | problema (masc.), "problema de GitHub" if ambiguous                                                                                                                                                                        |
-| pull request                            | pull request (masc., "el pull request"), PR _(model decision: no data; GitHub's "solicitud de incorporación de cambios" is too long for prose)_                                                                            |
-| upstream, userland                      | keep in English (masc.)                                                                                                                                                                                                    |
-| maintainer / contributor                | mantenedor, mantenedora / colaborador, colaboradora _(model decision: no data; GitHub's Spanish terms)_                                                                                                                    |
-| app / desktop app / cross-platform      | aplicación / aplicación de escritorio / multiplataforma (invariable: "aplicaciones multiplataforma"). Use "app" only in UI labels that are short of space.                                                                 |
-| web contents                            | contenido web                                                                                                                                                                                                              |
-| Promise (prose)                         | promesa (fem.); `Promise` only as code. resolves / rejects: "se resuelve" / "se rechaza". States: pendiente, cumplida, rechazada, resuelta (settled).                                                                      |
-| token / prompt (LLM)                    | token / prompt (masc.) _(model decision: no data; established usage)_                                                                                                                                                      |
-| API, plural                             | la API, las API (invariable) _(model decision: approved strings mostly write "APIs", but RAE and Microsoft both make acronyms invariable. Don't rewrite existing strings for this alone.)_                                 |
-| file / computer / machine               | archivo (never "fichero") / equipo / máquina _(model decision: neutral Spanish, see Typography and register)_                                                                                                              |
-| library / framework                     | biblioteca (never "librería") / framework (masc.)                                                                                                                                                                          |
-| array / string (prose)                  | array (masc.) / cadena. Never "arreglo", "matriz" or "vector".                                                                                                                                                             |
-| listener / handler (prose)              | listener (masc.) / controlador ("controlador de eventos") _(model decision for handler: approved strings mix "handler", "manejador" and "controlador")_                                                                    |
-| cache                                   | caché (fem., with accent) _(model decision: approved strings mostly drop the accent; RAE spelling)_                                                                                                                        |
-| web page / website                      | página web, páginas web (never "páginas webs") / sitio web                                                                                                                                                                 |
-| menu bar / Dock / full screen           | barra de menús / Dock (macOS name, capitalised) / pantalla completa                                                                                                                                                        |
-| set / remove (prose)                    | establecer / eliminar, quitar. Never "setear" or "remover".                                                                                                                                                                |
-| meetup, Tech Talk                       | keep in English                                                                                                                                                                                                            |
-| showcase (tag label)                    | galería _(model decision: the unapproved string's "Muestra" reads as "sample")_                                                                                                                                            |
+| English                                 | Spanish                                                                                                                                                                                                  |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| main process                            | proceso principal                                                                                                                                                                                        |
+| renderer process                        | proceso de renderizado. "the renderer" on its own: "el proceso de renderizado", or "el renderizador" when it has to be short. Never "proceso renderer", "render process" or "proceso de representación". |
+| preload script                          | script de precarga (masc.)                                                                                                                                                                               |
+| utility process                         | proceso de utilidad (model decision)                                                                                                                                                                     |
+| context isolation                       | aislamiento de contexto. Not "aislamiento contextual".                                                                                                                                                   |
+| sandbox / sandboxed                     | sandbox (masc., "el sandbox") / en sandbox, aislado en sandbox                                                                                                                                           |
+| code signing / notarization             | firma de código / notarización                                                                                                                                                                           |
+| native module / native addon            | módulo nativo / complemento nativo (model decision for addon)                                                                                                                                            |
+| wrapper / to wrap                       | envoltorio / envolver (model decision)                                                                                                                                                                   |
+| callback (prose)                        | callback (masc., "el callback"). `callback` stays as code when it's a parameter name. Not "devolución de llamada".                                                                                       |
+| thread / thread-safe                    | hilo / seguro para hilos (model decision)                                                                                                                                                                |
+| process / child process                 | proceso / proceso hijo (model decision)                                                                                                                                                                  |
+| garbage collection                      | recolección de basura; "recolector de basura" (garbage collector); "liberado por el recolector de basura" (model decision)                                                                               |
+| support (verb)                          | admitir, ser compatible con; noun: compatibilidad ("Se añadió compatibilidad con X"). Never "soportar" or "dar soporte a". (model decision)                                                              |
+| breaking change(s)                      | cambio(s) incompatible(s) (model decision)                                                                                                                                                               |
+| deprecated / to deprecate / deprecation | obsoleto, obsoleta / marcar como obsoleto / obsolescencia ("advertencia de obsolescencia"). Never "deprecado", "desaprobado" or "en desuso".                                                             |
+| feature                                 | característica. "funcionalidad" is fine for "functionality".                                                                                                                                             |
+| release (a version) / to release        | versión / publicar, lanzar; the act of releasing: "lanzamiento". Never "liberar" or "release".                                                                                                           |
+| stable / beta / alpha / nightly         | estable / beta / alfa / nightly (model decision for alfa)                                                                                                                                                |
+| end-of-life / end of support            | fin de vida útil / fin del soporte (model decision). Release-post heading: see Blog.                                                                                                                     |
+| frameless window                        | ventana sin marco                                                                                                                                                                                        |
+| taskbar / system tray                   | barra de tareas (plural "tareas") / bandeja del sistema (`Tray` stays) (model decision for tray)                                                                                                         |
+| clipboard                               | portapapeles (masc., invariable)                                                                                                                                                                         |
+| crash / crash report / crash reporter   | fallo, "fallar" or "dejar de funcionar" / informe de fallos / notificador de fallos (`crashReporter` when it means the module) (model decision)                                                          |
+| CLI switch / Chromium, V8 or Node flag  | modificador (de línea de comandos) / flag (masc., "el flag"). Never "interruptor" or "bandera". (model decision)                                                                                         |
+| bug / issue tracker                     | error / sistema de seguimiento de problemas                                                                                                                                                              |
+| GitHub issue                            | problema (masc.), "problema de GitHub" if ambiguous                                                                                                                                                      |
+| pull request                            | pull request (masc., "el pull request"), PR (model decision)                                                                                                                                             |
+| upstream, userland                      | keep in English (masc.)                                                                                                                                                                                  |
+| maintainer / contributor                | mantenedor, mantenedora / colaborador, colaboradora (model decision)                                                                                                                                     |
+| app / desktop app / cross-platform      | aplicación / aplicación de escritorio / multiplataforma (invariable: "aplicaciones multiplataforma"). Use "app" only in UI labels that are short of space.                                               |
+| web contents                            | contenido web                                                                                                                                                                                            |
+| Promise (prose)                         | promesa (fem.); `Promise` only as code. resolves / rejects: "se resuelve" / "se rechaza". States: pendiente, cumplida, rechazada, resuelta (settled).                                                    |
+| token / prompt (LLM)                    | token / prompt (masc.) (model decision)                                                                                                                                                                  |
+| API, plural                             | la API, las API (invariable) (model decision). Don't rewrite existing strings for this alone.                                                                                                            |
+| file / computer / machine               | archivo (never "fichero") / equipo / máquina (model decision; see Typography and register)                                                                                                               |
+| library / framework                     | biblioteca (never "librería") / framework (masc.)                                                                                                                                                        |
+| array / string (prose)                  | array (masc.) / cadena. Never "arreglo", "matriz" or "vector".                                                                                                                                           |
+| listener / handler (prose)              | listener (masc.) / controlador ("controlador de eventos") (model decision for handler)                                                                                                                   |
+| cache                                   | caché (fem., with accent) (model decision)                                                                                                                                                               |
+| web page / website                      | página web, páginas web (never "páginas webs") / sitio web                                                                                                                                               |
+| menu bar / Dock / full screen           | barra de menús / Dock (macOS name, capitalised) / pantalla completa                                                                                                                                      |
+| set / remove (prose)                    | establecer / eliminar, quitar. Never "setear" or "remover".                                                                                                                                              |
+| meetup, Tech Talk                       | keep in English                                                                                                                                                                                          |
+| showcase (tag label)                    | galería (model decision)                                                                                                                                                                                 |
 
-**Docs house style**
+<details>
+<summary>Notes for reviewers: evidence and model decisions in this table</summary>
+
+- **utility process:** No approved data; 3 of 4 unapproved strings use it, and it matches Chromium's Spanish UI, "Servicio de utilidad".
+- **native module / native addon:** Addon: Microsoft term for add-on.
+- **wrapper / to wrap:** Only 1 approved string; MDN term.
+- **thread / thread-safe:** No approved data; MDN term; Microsoft's "subproceso" gets confused with "proceso".
+- **process / child process:** Unapproved strings split 2–2 with "proceso secundario"; "hijo" matches Node's `child_process` and parent/child wording.
+- **garbage collection:** No data; MDN term.
+- **support (verb):** Approved strings split; Fundéu calls "soportar" in this sense an anglicism.
+- **breaking change(s):** Approved strings use "cambio de ruptura" (a calque), "Cambios notables" and one nonsense string; Microsoft's "cambio importante" loses the meaning that existing code breaks.
+- **stable / beta / alpha / nightly:** Alfa: RAE spelling; version strings such as `-alpha.1` stay as code.
+- **end-of-life / end of support:** No approved data.
+- **taskbar / system tray:** Tray: no approved data; more widely understood than Microsoft's "área de notificación".
+- **crash / crash report / crash reporter:** Approved strings use the anglicism "crashear".
+- **CLI switch / Chromium, V8 or Node flag:** Approved strings use "bandera" and "interruptor", literal calques; "modificador" is the Microsoft term.
+- **pull request:** No data; GitHub's "solicitud de incorporación de cambios" is too long for prose.
+- **maintainer / contributor:** No data; GitHub's Spanish terms.
+- **token / prompt (LLM):** No data; established usage.
+- **API, plural:** Approved strings mostly write "APIs", but RAE and Microsoft both make acronyms invariable.
+- **file / computer / machine:** Neutral Spanish.
+- **listener / handler (prose):** Handler: approved strings mix "handler", "manejador" and "controlador".
+- **cache:** Approved strings mostly drop the accent; RAE spelling.
+- **showcase (tag label):** The unapproved string's "Muestra" reads as "sample".
+
+</details>
+
+#### Docs house style
 
 - Section headings, in sentence case:
   - Eventos, Eventos de instancia
@@ -598,7 +700,7 @@ Evidence: 1,058 approved strings from 26 representative files. Approved usage wa
 - Admonition titles and UI labels: Nota, Consejo (never "Tip"), Información, Advertencia, Precaución, Peligro, Importante.
 - Default menu names in prose: Archivo, Edición, Ver, Ventana, Ayuda. Keep them in English when quoting code.
 
-**Blog house style**
+#### Blog house style
 
 - "¡Electron X ya está disponible!" Never "ha sido liberado". _(model decision: no approved data; every existing translation uses the calque "liberado")_
 - "¡El equipo de Electron se complace en anunciar el lanzamiento de Electron X!"
@@ -617,15 +719,15 @@ Evidence: 1,058 approved strings from 26 representative files. Approved usage wa
 - "Eliminado: X", "Obsoleto: X", "Comportamiento modificado: X": the same labels as docs breaking-changes.md.
 - Month abbreviations in schedule tables: ene, feb, mar, abr, may, jun, jul, ago, sep, oct, nov, dic, keeping the English format ("E32 (Ago'24)").
 
-**UI house style (`code.json`, `current.json`)**
+#### Website UI
 
 - Use infinitives for buttons and actions: "Copiar", "Cerrar", "Buscar", "Editar esta página", "Volver a intentarlo". For the search button or field, use "Buscar" ("Búsqueda" is the noun).
 - "Languages" is "Idiomas", never "Lenguajes" (that means programming languages).
 - Keep both sides of `singular|plural` strings: `Una publicación|{count} publicaciones`.
 
-**Typography and register**
+#### Typography and register
 
-- Use **tú** and tú imperatives everywhere: docs, tutorials, blog and UI ("Ejecuta", "Añade", "Consulta", "tu aplicación", "Ten en cuenta que…"). Never use usted or vosotros. _(model decision: approved strings are split roughly evenly, e.g. "tu aplicación" 18 vs "su aplicación" 16; Microsoft's Spanish guide and MDN use tú. When rewording a sentence next to usted-form `existing` strings, use tú anyway.)_
+- Use **tú** and tú imperatives everywhere: docs, tutorials, blog and UI ("Ejecuta", "Añade", "Consulta", "tu aplicación", "Ten en cuenta que…"). Never use usted or vosotros. When you reword a sentence next to already-translated strings that use usted, use tú anyway. _(model decision: approved strings are split roughly evenly, e.g. "tu aplicación" 18 vs "su aplicación" 16; Microsoft's Spanish guide and MDN use tú.)_
 - Drop "Por favor" in instructions.
 - **Neutral Spanish**: the locale is es-ES, but most translators are Latin American, so use vocabulary that works in both. _(model decision)_
   - Use: archivo, equipo, máquina, establecer, eliminar.
@@ -639,77 +741,108 @@ Evidence: 1,058 approved strings from 26 representative files. Approved usage wa
 - Accepted anglicisms: sandbox, callback, listener, script, framework, token, prompt, flag, pull request, upstream, userland, nightly, stack.
 - Avoid these anglicisms: soportar (use admitir), liberar (use publicar), crashear (use fallar), setear (use establecer), remover (use eliminar), librería (use biblioteca), deprecado (use obsoleto).
 
-**Pitfalls (seen in approved strings; don't copy them)**
+#### Pitfalls in approved strings (don't copy them)
 
-- Translating identifiers inside code: "<code>ruta</code>", "<code>alto</code>", "<code>elemento</code>", "<code>Contenido web</code>" (#7570609, #7035171, #7570271). This breaks a hard rule.
-- Translating type names in parameter lists: "cadena", "booleano", "Entero", "Íntegro", "Flotador" (#7253853, #7574039, #7035049).
-- Wrong "Returns" verb and garbled sentences: "Volver `WebContents[]` a la matriz de todo el caso" (#7571399), "Regresa" (#7040223).
+- Translating identifiers inside code: "<code>ruta</code>", "<code>alto</code>", "<code>elemento</code>", "<code>Contenido web</code>" (7570609, 7035171, 7570271). This breaks a hard rule.
+- Translating type names in parameter lists: "cadena", "booleano", "Entero", "Íntegro", "Flotador" (7253853, 7574039, 7035049).
+- Wrong "Returns" verb and garbled sentences: "Volver `WebContents[]` a la matriz de todo el caso" (7571399), "Regresa" (7040223).
 - Leaving headings or tags in English or mistranslating them:
-  - "Class: Session" (#7040245), "Event: 'did-attach-webview'" (#7572241), "`details` Object" (#7034597)
-  - "SoloLectura" for `_Readonly_` (#7034821)
-  - link text left as "renderer process" (#7042841)
-- Calques: "Por defecto a X" (#7574327), "cambios de ruptura" (#7026487), "versión liberada" / "libere" (#7025581), "crasheo" (#7573951), "bandera" for flag (#7553031).
+  - "Class: Session" (7040245), "Event: 'did-attach-webview'" (7572241), "`details` Object" (7034597)
+  - "SoloLectura" for `_Readonly_` (7034821)
+  - link text left as "renderer process" (7042841)
+- Calques: "Por defecto a X" (7574327), "cambios de ruptura" (7026487), "versión liberada" / "libere" (7025581), "crasheo" (7573951), "bandera" for flag (7553031).
 - Nonsense or truncated translations:
-  - "Breaking Changes" as "Restaurar archivos borrados" (#7026475)
-  - "Languages" as "Lenguajes" (#7552033)
-  - a sentence cut off after "i.e." (#7571435)
-- Altered names and typos: "Electrón" / "Nodo" (#7551049), "MAS" as "MAC" (#7042899), "venta" for "ventana" (#7553033), "Módulos de Process Renderer" (#7025439).
+  - "Breaking Changes" as "Restaurar archivos borrados" (7026475)
+  - "Languages" as "Lenguajes" (7552033)
+  - a sentence cut off after "i.e." (7571435)
+- Altered names and typos: "Electrón" / "Nodo" (7551049), "MAS" as "MAC" (7042899), "venta" for "ventana" (7553033), "Módulos de Process Renderer" (7025439).
 - **Published headings that are wrong** (approved and live): "Breaking Changes" as "Restaurar archivos borrados" (39 posts); title case in "Métodos de Instancia", "Eventos de Instancia". Use the forms above.
 
 ### German (de)
 
-Evidence: 836 approved strings (481 of them differ from the English; the rest are code, identifiers and `Event: 'x'` headings) out of 1,669 strings in the sample. Approved usage is thin and often inconsistent, so many entries below are `(model decision: …)`, based on Duden orthography, the Microsoft German localization style guide and MDN German.
+Based on 836 approved strings out of 1,669 strings in the sample. Only 481 of the approved strings differ from the English; the rest are code, identifiers and `Event: 'x'` headings. Approved usage is thin and often inconsistent, so many entries below are marked (model decision). These are based on Duden orthography, the Microsoft German localization style guide and MDN German.
 
-**Terminology**
+#### Terminology
 
-| English                                   | German                                                                                                                                                                                                                                                                                                                                                                                 |
-| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| main process                              | Hauptprozess (der). Not "Main-Prozess" (that form only appears in the old glossary).                                                                                                                                                                                                                                                                                                   |
-| renderer process / renderer               | Renderer-Prozess (der) / der Renderer                                                                                                                                                                                                                                                                                                                                                  |
-| preload script                            | Preload-Skript (das) (model decision: approved strings use "Preload-Script" 5×, but Duden and Microsoft spell it "Skript")                                                                                                                                                                                                                                                             |
-| utility process                           | Utility-Prozess (der); `UtilityProcess` stays as code                                                                                                                                                                                                                                                                                                                                  |
-| context isolation                         | Kontextisolierung (die) (model decision: approved usage is split 2/2/1 between Kontextisolierung, Kontext-Isolation and Kontextisolation; Duden prefers the closed compound, and "Isolierung" matches the approved 7299784). `contextIsolation` stays as code.                                                                                                                         |
-| sandbox / sandboxed / unsandboxed         | Sandbox (die) / in einer Sandbox ausgeführt, Sandbox-Prozess / ohne Sandbox. Never "gesandboxt". Process sandboxing: Prozess-Sandboxing.                                                                                                                                                                                                                                               |
-| code signing / to sign                    | Code-Signierung (die) / signieren; code-signed: code-signiert                                                                                                                                                                                                                                                                                                                          |
-| notarization / to notarize                | Notarisierung (die) / notarisieren (model decision: approved "Beglaubigung" 2×, but Apple's German developer docs say "Notarisierung", and "Beglaubigung" means certification in German)                                                                                                                                                                                               |
-| native module / native addon              | natives Modul, native Module / Addon (das, pl. Addons). Not "systemeigenes Modul".                                                                                                                                                                                                                                                                                                     |
-| wrapper / to wrap                         | Wrapper (der) / kapseln (model decision: no evidence)                                                                                                                                                                                                                                                                                                                                  |
-| callback (prose)                          | Callback (der, pl. Callbacks); `callback` stays when it's a parameter name (model decision: Microsoft and MDN German style; "Rückruf" sounds like a phone call)                                                                                                                                                                                                                        |
-| thread / thread-safe / main thread        | Thread (der) / threadsicher / Hauptthread (model decision: no evidence; Microsoft terms)                                                                                                                                                                                                                                                                                               |
-| process / child process                   | Prozess (der) / untergeordneter Prozess (model decision: one approved "Child-Prozess"; "untergeordnet" matches the approved glossary 7551033, the approved "untergeordnete Fenster" for child windows, and Microsoft)                                                                                                                                                                  |
-| garbage collection / garbage-collected    | Garbage Collection (die) / "wird von der Garbage Collection freigegeben" (model decision: no evidence; Microsoft and MDN German use it)                                                                                                                                                                                                                                                |
-| support (verb / noun)                     | unterstützen / Unterstützung (approved 9 of 10). Never "supporten". "Support" is only for end-of-support and the support policy (Support-Richtlinie).                                                                                                                                                                                                                                  |
-| breaking change(s)                        | Breaking Change (der, pl. Breaking Changes) (model decision: approved usage is split between "Breaking-Änderung" 2×, "Breaking Change" 1× and "Wichtige Änderung" 1×; Microsoft German docs use "Breaking Changes", and the hybrid form is a half-calque)                                                                                                                              |
-| deprecated / deprecation warning          | veraltet, "als veraltet markiert" / Veraltungswarnung (die). Tag: `_Veraltet_`. Never "deprecated" or "abgekündigt".                                                                                                                                                                                                                                                                   |
-| feature                                   | Funktion (die) (approved 5 of 7); feature-rich: funktionsreich. "Feature" only in fixed names.                                                                                                                                                                                                                                                                                         |
-| release (noun) / to release               | Release (das, pl. Releases) for a published build; Version for a version number; Veröffentlichung for the act of releasing / veröffentlichen                                                                                                                                                                                                                                           |
-| stable / beta / alpha / nightly           | stabil (adjective), Stable-Kanal / Beta / Alpha / Nightly (capitalised as nouns: "die Beta", "Nightly-Builds")                                                                                                                                                                                                                                                                         |
-| end-of-life / end of support              | Ende des Supports ("hat das Ende des Supports erreicht"). EOL stays EOL. (model decision: blog strings split 8/8 between this and "Ende der Unterstützung"; this form matches "Support-Richtlinie" and Microsoft lifecycle pages)                                                                                                                                                      |
-| frameless window                          | rahmenloses Fenster (model decision: no approved evidence)                                                                                                                                                                                                                                                                                                                             |
-| taskbar / system tray                     | Taskleiste / Infobereich (the Windows German UI terms). `Tray` stays as code or a class name. (model decision: no approved evidence)                                                                                                                                                                                                                                                   |
-| clipboard                                 | Zwischenablage (die)                                                                                                                                                                                                                                                                                                                                                                   |
-| crash reporter / crash report             | Crash-Reporter (der) / Absturzbericht (der); `crashReporter` stays as code (model decision: no approved evidence)                                                                                                                                                                                                                                                                      |
-| CLI switch / Chromium or V8 flag          | Befehlszeilenschalter (der) / Flag (das, pl. Flags) (model decision: no evidence; Microsoft terms)                                                                                                                                                                                                                                                                                     |
-| bug / GitHub issue                        | Fehler / Issue (das, pl. Issues); "Problem" only for the general sense ("Sicherheitsproblem") (model decision: approved strings only use the general sense)                                                                                                                                                                                                                            |
-| pull request                              | Pull Request (der, pl. Pull Requests) (model decision: no evidence; Microsoft and Azure DevOps German)                                                                                                                                                                                                                                                                                 |
-| maintainer / contributor                  | Maintainer (der, pl. Maintainer) / Mitwirkende (pl.), "die Mitwirkenden" (model decision: no evidence; gender-neutral and matches Microsoft)                                                                                                                                                                                                                                           |
-| upstream                                  | Upstream (in compounds: Upstream-Chromium, Upstream-Entwicklung) (model decision: approved usage is split between "Upstream-Chromium" and "Vorgelagerte Entwicklung"; the second is a calque)                                                                                                                                                                                          |
-| userland                                  | Userland (das)                                                                                                                                                                                                                                                                                                                                                                         |
-| app / application / desktop app           | App (die, pl. Apps) / Anwendung (die) / Desktop-App. Not "Applikation".                                                                                                                                                                                                                                                                                                                |
-| cross-platform                            | plattformübergreifend (model decision: approved "plattformunabhängig" 1× and "Multi-Plattform" 1×; Microsoft uses "plattformübergreifend")                                                                                                                                                                                                                                             |
-| web contents (prose) / web page / website | Webinhalte (pl.) / Webseite / Website. Don't mix up Webseite (a page) and Website (a site). `webContents` and `WebContents` stay as code.                                                                                                                                                                                                                                              |
-| browser window                            | Browserfenster (das); `BrowserWindow` stays as code                                                                                                                                                                                                                                                                                                                                    |
-| event / method / property / instance      | Ereignis (das) / Methode / Eigenschaft / Instanz (model decision for "event": approved prose is split 16/14 between Event and Ereignis; Microsoft and MDN German use "Ereignis", and so does the section heading "Ereignisse")                                                                                                                                                         |
-| session (prose)                           | Sitzung (die); `session` and `Session` stay as code                                                                                                                                                                                                                                                                                                                                    |
-| Promise (prose)                           | Promise (das, pl. Promises); `Promise` stays as code. States: ausstehend (pending), erfüllt (fulfilled), abgelehnt (rejected), abgeschlossen (settled). "resolves with X": "wird mit X aufgelöst"; "rejects": "wird abgelehnt". Never "Versprechen". (model decision: approved uses the article "eine Promise" once and "das Versprechen" once; the neuter article follows MDN German) |
-| token / prompt (LLM)                      | Token (das, pl. Tokens) / Prompt (der, pl. Prompts) (model decision: no evidence)                                                                                                                                                                                                                                                                                                      |
-| IPC                                       | IPC; spelled out: Interprozesskommunikation                                                                                                                                                                                                                                                                                                                                            |
-| user / developer                          | Benutzer (approved 15 vs Nutzer 3) / Entwickler                                                                                                                                                                                                                                                                                                                                        |
-| binary                                    | Binärdatei (die)                                                                                                                                                                                                                                                                                                                                                                       |
-| best practices                            | bewährte Methoden (in prose); the sidebar label "Bewährte Verfahren" is approved                                                                                                                                                                                                                                                                                                       |
-| meetup, Tech Talk, showcase (tag label)   | keep in English                                                                                                                                                                                                                                                                                                                                                                        |
+| English                                   | German                                                                                                                                                                                                                                                                |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| main process                              | Hauptprozess (der). Not "Main-Prozess" (that form only appears in the old glossary).                                                                                                                                                                                  |
+| renderer process / renderer               | Renderer-Prozess (der) / der Renderer                                                                                                                                                                                                                                 |
+| preload script                            | Preload-Skript (das) (model decision)                                                                                                                                                                                                                                 |
+| utility process                           | Utility-Prozess (der); `UtilityProcess` stays as code                                                                                                                                                                                                                 |
+| context isolation                         | Kontextisolierung (die) (model decision). `contextIsolation` stays as code.                                                                                                                                                                                           |
+| sandbox / sandboxed / unsandboxed         | Sandbox (die) / in einer Sandbox ausgeführt, Sandbox-Prozess / ohne Sandbox. Never "gesandboxt". Process sandboxing: Prozess-Sandboxing.                                                                                                                              |
+| code signing / to sign                    | Code-Signierung (die) / signieren; code-signed: code-signiert                                                                                                                                                                                                         |
+| notarization / to notarize                | Notarisierung (die) / notarisieren (model decision)                                                                                                                                                                                                                   |
+| native module / native addon              | natives Modul, native Module / Addon (das, pl. Addons). Not "systemeigenes Modul".                                                                                                                                                                                    |
+| wrapper / to wrap                         | Wrapper (der) / kapseln (model decision)                                                                                                                                                                                                                              |
+| callback (prose)                          | Callback (der, pl. Callbacks); `callback` stays when it's a parameter name (model decision)                                                                                                                                                                           |
+| thread / thread-safe / main thread        | Thread (der) / threadsicher / Hauptthread (model decision)                                                                                                                                                                                                            |
+| process / child process                   | Prozess (der) / untergeordneter Prozess (model decision)                                                                                                                                                                                                              |
+| garbage collection / garbage-collected    | Garbage Collection (die) / "wird von der Garbage Collection freigegeben" (model decision)                                                                                                                                                                             |
+| support (verb / noun)                     | unterstützen / Unterstützung. Never "supporten". "Support" is only for end-of-support and the support policy (Support-Richtlinie).                                                                                                                                    |
+| breaking change(s)                        | Breaking Change (der, pl. Breaking Changes) (model decision)                                                                                                                                                                                                          |
+| deprecated / deprecation warning          | veraltet, "als veraltet markiert" / Veraltungswarnung (die). Tag: `_Veraltet_`. Never "deprecated" or "abgekündigt".                                                                                                                                                  |
+| feature                                   | Funktion (die); feature-rich: funktionsreich. "Feature" only in fixed names.                                                                                                                                                                                          |
+| release (noun) / to release               | Release (das, pl. Releases) for a published build; Version for a version number; Veröffentlichung for the act of releasing / veröffentlichen                                                                                                                          |
+| stable / beta / alpha / nightly           | stabil (adjective), Stable-Kanal / Beta / Alpha / Nightly (capitalised as nouns: "die Beta", "Nightly-Builds")                                                                                                                                                        |
+| end-of-life / end of support              | Ende des Supports ("hat das Ende des Supports erreicht"). EOL stays EOL. (model decision)                                                                                                                                                                             |
+| frameless window                          | rahmenloses Fenster (model decision)                                                                                                                                                                                                                                  |
+| taskbar / system tray                     | Taskleiste / Infobereich (the Windows German UI terms). `Tray` stays as code or a class name. (model decision)                                                                                                                                                        |
+| clipboard                                 | Zwischenablage (die)                                                                                                                                                                                                                                                  |
+| crash reporter / crash report             | Crash-Reporter (der) / Absturzbericht (der); `crashReporter` stays as code (model decision)                                                                                                                                                                           |
+| CLI switch / Chromium or V8 flag          | Befehlszeilenschalter (der) / Flag (das, pl. Flags) (model decision)                                                                                                                                                                                                  |
+| bug / GitHub issue                        | Fehler / Issue (das, pl. Issues); "Problem" only for the general sense ("Sicherheitsproblem") (model decision)                                                                                                                                                        |
+| pull request                              | Pull Request (der, pl. Pull Requests) (model decision)                                                                                                                                                                                                                |
+| maintainer / contributor                  | Maintainer (der, pl. Maintainer) / Mitwirkende (pl.), "die Mitwirkenden" (model decision)                                                                                                                                                                             |
+| upstream                                  | Upstream (in compounds: Upstream-Chromium, Upstream-Entwicklung) (model decision)                                                                                                                                                                                     |
+| userland                                  | Userland (das)                                                                                                                                                                                                                                                        |
+| app / application / desktop app           | App (die, pl. Apps) / Anwendung (die) / Desktop-App. Not "Applikation".                                                                                                                                                                                               |
+| cross-platform                            | plattformübergreifend (model decision)                                                                                                                                                                                                                                |
+| web contents (prose) / web page / website | Webinhalte (pl.) / Webseite / Website. Don't mix up Webseite (a page) and Website (a site). `webContents` and `WebContents` stay as code.                                                                                                                             |
+| browser window                            | Browserfenster (das); `BrowserWindow` stays as code                                                                                                                                                                                                                   |
+| event / method / property / instance      | Ereignis (das) / Methode / Eigenschaft / Instanz (model decision for "event")                                                                                                                                                                                         |
+| session (prose)                           | Sitzung (die); `session` and `Session` stay as code                                                                                                                                                                                                                   |
+| Promise (prose)                           | Promise (das, pl. Promises); `Promise` stays as code. States: ausstehend (pending), erfüllt (fulfilled), abgelehnt (rejected), abgeschlossen (settled). "resolves with X": "wird mit X aufgelöst"; "rejects": "wird abgelehnt". Never "Versprechen". (model decision) |
+| token / prompt (LLM)                      | Token (das, pl. Tokens) / Prompt (der, pl. Prompts) (model decision)                                                                                                                                                                                                  |
+| IPC                                       | IPC; spelled out: Interprozesskommunikation                                                                                                                                                                                                                           |
+| user / developer                          | Benutzer / Entwickler                                                                                                                                                                                                                                                 |
+| binary                                    | Binärdatei (die)                                                                                                                                                                                                                                                      |
+| best practices                            | bewährte Methoden (in prose); the sidebar label "Bewährte Verfahren" is approved                                                                                                                                                                                      |
+| meetup, Tech Talk, showcase (tag label)   | keep in English                                                                                                                                                                                                                                                       |
 
-**Docs house style**
+<details>
+<summary>Notes for reviewers: evidence and model decisions in this table</summary>
+
+- **preload script:** Approved strings use "Preload-Script" 5×, but Duden and Microsoft spell it "Skript".
+- **context isolation:** Approved usage is split 2/2/1 between Kontextisolierung, Kontext-Isolation and Kontextisolation; Duden prefers the closed compound, and "Isolierung" matches the approved 7299784.
+- **notarization / to notarize:** Approved "Beglaubigung" 2×, but Apple's German developer docs say "Notarisierung", and "Beglaubigung" means certification in German.
+- **wrapper / to wrap:** No evidence.
+- **callback (prose):** Microsoft and MDN German style; "Rückruf" sounds like a phone call.
+- **thread / thread-safe / main thread:** No evidence; Microsoft terms.
+- **process / child process:** One approved "Child-Prozess"; "untergeordnet" matches the approved glossary 7551033, the approved "untergeordnete Fenster" for child windows, and Microsoft.
+- **garbage collection / garbage-collected:** No evidence; Microsoft and MDN German use it.
+- **support (verb / noun):** Approved 9 of 10.
+- **breaking change(s):** Approved usage is split between "Breaking-Änderung" 2×, "Breaking Change" 1× and "Wichtige Änderung" 1×; Microsoft German docs use "Breaking Changes", and the hybrid form is a half-calque.
+- **feature:** Approved 5 of 7.
+- **end-of-life / end of support:** Blog strings split 8/8 between this and "Ende der Unterstützung"; this form matches "Support-Richtlinie" and Microsoft lifecycle pages.
+- **frameless window:** No approved evidence.
+- **taskbar / system tray:** No approved evidence.
+- **crash reporter / crash report:** No approved evidence.
+- **CLI switch / Chromium or V8 flag:** No evidence; Microsoft terms.
+- **bug / GitHub issue:** Approved strings only use the general sense.
+- **pull request:** No evidence; Microsoft and Azure DevOps German.
+- **maintainer / contributor:** No evidence; gender-neutral and matches Microsoft.
+- **upstream:** Approved usage is split between "Upstream-Chromium" and "Vorgelagerte Entwicklung"; the second is a calque.
+- **cross-platform:** Approved "plattformunabhängig" 1× and "Multi-Plattform" 1×; Microsoft uses "plattformübergreifend".
+- **event / method / property / instance:** "Event": approved prose is split 16/14 between Event and Ereignis; Microsoft and MDN German use "Ereignis", and so does the section heading "Ereignisse".
+- **Promise (prose):** Approved uses the article "eine Promise" once and "das Versprechen" once; the neuter article follows MDN German.
+- **token / prompt (LLM):** No evidence.
+- **user / developer:** Approved 15 vs Nutzer 3.
+
+</details>
+
+#### Docs house style
 
 - Section headings (model decision: the only approved one, "Static Methods", was approved untranslated; MDN German translates them):
   - Ereignisse, Instanzereignisse
@@ -744,7 +877,7 @@ Evidence: 836 approved strings (481 of them differ from the English; the rest ar
 - Instruction headings use the infinitive: "Do not enable X" becomes "X nicht aktivieren", and "Enable context isolation" becomes "Kontextisolierung aktivieren" (approved majority in security.md).
 - Default menu names in prose: Datei, Bearbeiten, Ansicht, Fenster, Hilfe. Keep them in English when quoting code (model decision).
 
-**Blog house style**
+#### Blog house style
 
 - "Electron X wurde veröffentlicht!" (model decision: this is unapproved, but all 8 posts use it identically and it's natural German)
 - "Das Electron-Team freut sich, die Veröffentlichung von Electron X ankündigen zu können!" (used identically in all posts)
@@ -762,10 +895,15 @@ Evidence: 836 approved strings (481 of them differ from the English; the rest ar
 - "Removed: X" becomes "Entfernt: X", and "Deprecated: X" becomes "Veraltet: X", the same as in docs.
 - tags.yml and UI: "Blogbeitrag / Blogbeiträge", written closed (model decision: approved is split 2/2 with "Blog-Beiträge"; Duden writes it closed).
 
-**Typography and register**
+#### Website UI
 
-- **Register: "Sie" everywhere**: docs, blog and UI, with "Sie"-imperatives ("Führen Sie … aus", "Beachten Sie"). In approved strings, Sie wins 48 to 28, and Sie dominates the newer approved docs and blog strings (most of security.md from 7320476, the glossary, ipc-main, session, blog 7602453). (model decision for the UI: its few approved strings use du 6× vs Sie 2×, but one register across the site matters more.) UI labels and buttons use the infinitive and need no pronoun: "Diese Seite bearbeiten", "Code in die Zwischenablage kopieren" (approved pattern); "Try again" becomes "Erneut versuchen".
-- Never mix du and Sie within a page. If neighbouring `existing` strings use du, still write Sie and don't copy du.
+- UI labels and buttons use the infinitive and need no pronoun: "Diese Seite bearbeiten", "Code in die Zwischenablage kopieren" (approved pattern); "Try again" becomes "Erneut versuchen".
+- For "blog post" in the UI and `tags.yml`, see "Blog house style".
+
+#### Typography and register
+
+- **Register: "Sie" everywhere**: docs, blog and UI, with "Sie"-imperatives ("Führen Sie … aus", "Beachten Sie"). In approved strings, Sie wins 48 to 28, and Sie dominates the newer approved docs and blog strings (most of security.md from 7320476, the glossary, ipc-main, session, blog 7602453). (model decision for the UI: its few approved strings use du 6× vs Sie 2×, but one register across the site matters more.) For UI labels, see "Website UI".
+- Never mix du and Sie within a page. If the strings next to yours already use du, still write Sie and don't copy du.
 - Compounds (Duden): never split a compound with a space.
   - English and product-name parts are joined with a hyphen: Electron-App, Electron-Team, Node.js-Integration, Chromium-Release, Preload-Skript, Renderer-Prozess, Desktop-App, Remote-Inhalte, CSP-HTTP-Header.
   - Native German compounds are written closed: Hauptprozess, Browserfenster, Webinhalte, Zwischenablage, Instanzmethoden.
@@ -783,81 +921,110 @@ Evidence: 836 approved strings (481 of them differ from the English; the rest ar
 - Gender-inclusive language: prefer neutral forms (Mitwirkende, Entwicklerteam, "Vorsitz" for Chair). Don't use gender characters (`:`, `*`, `_`): `_` breaks Markdown. Where no neutral form exists, use the standard form (Benutzer, Entwickler).
 - Numbers: keep numeric values, versions and sizes as in the English (`0.0`, `48x48`, `v27.0.0`). Use the decimal comma only in plain prose numbers.
 
-**Pitfalls (seen in approved strings; don't copy them)**
+#### Pitfalls in approved strings (don't copy them)
 
-1. **Changing text inside code spans or API headings.** 7604391 `callback` became `Callback`, 7604359 `continue-activity-error` became `Continue-Activity-error`, 7604265 `will-quit` became `will-emit`, and 7053097 the heading "Event: 'will-quit'" became "Event: 'before-quit'".
-2. **Translating type names** in parameter lists: 7570701 "`hostname` zeichenkette", 7037869 "`listener` Funktion", 7034597 "`details` Objekt". Keep `string`, `Function` and `Object`.
-3. **Compounds split with a space.** 7040205 "`session` Modul", 7033905 "Seiten Sichtbarkeit", 7574151 "Desktop Verzeichnis", 7042985 "Electron Apps".
-4. **Missing comma before "wenn" or "ob"**: 7571435 "Emittiert wenn …", 7573801 "Gibt an ob …".
-5. **Mixing du and Sie** on one page: in security.md, 7320550 uses "kannst du" while the strings around it use Sie. 7053031 "Kontrolliere … deiner Anwendung" also uses du.
-6. **Reflowed line breaks in docs**: 93 approved docs strings don't keep the English `\n` positions (for example 7025591). Part 2 requires the same line breaks.
-7. **Wrong abbreviations and calques.**
-   - "i.e." was rendered as "z.B." (7025647) and "daher" (7571435).
-   - "Versprechen" for Promise (7603563).
-   - "Tieftauchgänge" for deep dives (7593508): use "ausführliche technische Einblicke".
-   - "Vorgelagerte Entwicklung" (7551985).
-   - "Beglaubigung" for notarization (7042929).
-8. **English left untranslated in approved strings**: prose 7551061 and 7030807 "web pages"; link text in 7042897 "See also: process, renderer process". Translate link text.
-9. **Approved typos and stray formality errors**: 7552059 "weren", 7030861 "Instanze", 7042883 "steurert", and 7320488 "in ihrer Verantwortung" (should be "Ihrer").
-
+- **Changing text inside code spans or API headings.** 7604391 `callback` became `Callback`, 7604359 `continue-activity-error` became `Continue-Activity-error`, 7604265 `will-quit` became `will-emit`, and 7053097 the heading "Event: 'will-quit'" became "Event: 'before-quit'".
+- **Translating type names** in parameter lists: 7570701 "`hostname` zeichenkette", 7037869 "`listener` Funktion", 7034597 "`details` Objekt". Keep `string`, `Function` and `Object`.
+- **Compounds split with a space.** 7040205 "`session` Modul", 7033905 "Seiten Sichtbarkeit", 7574151 "Desktop Verzeichnis", 7042985 "Electron Apps".
+- **Missing comma before "wenn" or "ob"**: 7571435 "Emittiert wenn …", 7573801 "Gibt an ob …".
+- **Mixing du and Sie** on one page: in security.md, 7320550 uses "kannst du" while the strings around it use Sie. 7053031 "Kontrolliere … deiner Anwendung" also uses du.
+- **Reflowed line breaks in docs**: 93 approved docs strings don't keep the English `\n` positions (for example 7025591). Part 2 requires the same line breaks.
+- **Wrong abbreviations and calques.**
+  - "i.e." was rendered as "z.B." (7025647) and "daher" (7571435).
+  - "Versprechen" for Promise (7603563).
+  - "Tieftauchgänge" for deep dives (7593508): use "ausführliche technische Einblicke".
+  - "Vorgelagerte Entwicklung" (7551985).
+  - "Beglaubigung" for notarization (7042929).
+- **English left untranslated in approved strings**: prose 7551061 and 7030807 "web pages"; link text in 7042897 "See also: process, renderer process". Translate link text.
+- **Approved typos and stray formality errors**: 7552059 "weren", 7030861 "Instanze", 7042883 "steurert", and 7320488 "in ihrer Verantwortung" (should be "Ihrer").
 - **Published API headings that are wrong** (approved and live): "Instance Methods" as "Beispiel Methoden" (means "example methods", 32 pages), "Usage" as "Beispiel", "Instanz Eigenschaften" with a space, "Static Methods" left in English. Use the forms above.
 
 ### Russian (ru)
 
-Evidence: 747 approved strings in a 26-file sample (UI, API pages, tutorials, glossary, breaking-changes). No blog string in the sample is approved, and several API heading patterns don't appear at all. Entries marked `(model decision: …)` were decided from Russian technical-writing conventions (Microsoft Russian style guide, MDN ru, Мильчин) because approved usage was missing, inconsistent or wrong. Every other entry follows the approved majority.
+Based on 747 approved strings in a 26-file sample (UI, API pages, tutorials, glossary, breaking-changes). No blog string in the sample is approved, and several API heading patterns don't appear at all. Where approved usage was missing, inconsistent or wrong, the entry is marked (model decision) and follows Russian technical-writing conventions (Microsoft Russian style guide, MDN ru, Мильчин). Every other entry follows the approved majority.
 
-**Terminology**
+#### Terminology
 
-| English                                    | Russian                                                                                                                                                                                                                                                                                                    |
-| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| main process                               | основной процесс (approved 6 vs "главный процесс" 3). Never "главный (main) процесс" in running text.                                                                                                                                                                                                      |
-| renderer process / renderer                | процесс отображения (approved 12, including the glossary and process-model). "Renderer" on its own is also "процесс отображения". Don't use "процесс рендеринга", "рендерер", "графический процесс" or "визуализатор".                                                                                     |
-| preload script                             | скрипт предварительной загрузки (`preload` stays when it's the option name)                                                                                                                                                                                                                                |
-| utility process                            | служебный процесс (`utilityProcess` stays as code) (model decision: no evidence; "служебный" is the standard Russian rendering of "utility")                                                                                                                                                               |
-| context isolation                          | изоляция контекста (`contextIsolation` stays as code) (model decision: the approved strings leave it in English; this is the natural term)                                                                                                                                                                 |
-| sandbox / sandboxed                        | песочница / "в песочнице", "изолированный в песочнице" (`sandbox` stays as an option name)                                                                                                                                                                                                                 |
-| code signing / notarization                | подписывание кода (the signature itself: "подпись кода") / нотаризация (model decision: no approved evidence; these are the standard terms in MS and Apple ru docs)                                                                                                                                        |
-| native module / native addon               | нативный модуль / нативное дополнение (Node.js addons: "дополнения Node.js") (model decision: the glossary's approved "собственный модуль" reads as "your own module"; approved strings use the adjective "нативный" 6 times elsewhere)                                                                    |
-| native (adjective: native UI, native tabs) | нативный                                                                                                                                                                                                                                                                                                   |
-| wrapper / to wrap                          | оболочка / оборачивать, обернуть                                                                                                                                                                                                                                                                           |
-| callback (prose)                           | функция обратного вызова. `callback` stays when it's a parameter name. (model decision: approved strings only show the code form)                                                                                                                                                                          |
-| thread / thread-safe                       | поток / потокобезопасный (model decision: no evidence)                                                                                                                                                                                                                                                     |
-| process / child process                    | процесс / дочерний процесс                                                                                                                                                                                                                                                                                 |
-| garbage collection                         | сборка мусора; "собирается сборщиком мусора" (model decision: no evidence)                                                                                                                                                                                                                                 |
-| support (verb / noun)                      | поддерживать / поддержка ("поддерживается в Electron")                                                                                                                                                                                                                                                     |
-| breaking change(s)                         | критическое изменение / критические изменения (approved 3). Never "важные изменения" or "ломающие изменения".                                                                                                                                                                                              |
-| deprecated / deprecation warning           | устаревший, "устарел(а/о)" / предупреждение об устаревании. Never "обесценивание".                                                                                                                                                                                                                         |
-| feature                                    | возможность (MDN ru); функциональность only for "functionality", and функция only for a function in code. Never "фича".                                                                                                                                                                                    |
-| release (noun)                             | выпуск, or версия for a specific numbered version; the act of releasing: "выпуск" (model decision: approved evidence is 1 string; "выпуск" is the MS term, so avoid "релиз")                                                                                                                               |
-| stable / beta / alpha / nightly            | стабильная / бета / альфа / nightly (model decision: no evidence)                                                                                                                                                                                                                                          |
-| end-of-life / end of support               | окончание поддержки ("Окончание поддержки версии 27.x.y")                                                                                                                                                                                                                                                  |
-| frameless window                           | окно без рамки (model decision: no evidence)                                                                                                                                                                                                                                                               |
-| taskbar / system tray                      | панель задач / трей: "значок в трее", "системный трей". `Tray` stays as code.                                                                                                                                                                                                                              |
-| clipboard                                  | буфер обмена (model decision: used consistently in the unapproved UI strings; it's the standard MS term)                                                                                                                                                                                                   |
-| crash / crash reporter                     | сбой / система отчетов о сбоях (`crashReporter` stays as code) (model decision: "сбой" is approved once; nothing approved for the reporter)                                                                                                                                                                |
-| CLI switch / Chromium or V8 flag           | ключ командной строки / флаг (model decision: "флаг" is approved for `-v`; "ключ" keeps switches apart from flags)                                                                                                                                                                                         |
-| bug / GitHub issue                         | ошибка / issue (Latin, undeclined; prefer "issue на GitHub"; if agreement is unavoidable, treat it as feminine). Use "проблема" only for a problem in general ("проблемы безопасности"). (model decision: GitHub's ru calques "проблема" and "запрос на вытягивание" are unfamiliar to Russian developers) |
-| pull request                               | pull request (Latin, masculine: "этот pull request") (model decision: same reason)                                                                                                                                                                                                                         |
-| maintainer / contributor                   | мейнтейнер / участник (model decision: no evidence; these are the usual open-source terms)                                                                                                                                                                                                                 |
-| upstream                                   | upstream (Latin; as a modifier with a hyphen: "upstream-проекты")                                                                                                                                                                                                                                          |
-| userland                                   | пользовательское пространство (as in the approved glossary)                                                                                                                                                                                                                                                |
-| app / desktop app / cross-platform         | приложение / настольное приложение / кроссплатформенный (model decision on spelling: the approved "кросс-платформенный" isn't the dictionary form)                                                                                                                                                         |
-| web contents / web content                 | веб-содержимое (`webContents` stays as code). Never "сетевой контент".                                                                                                                                                                                                                                     |
-| Promise (prose)                            | Promise (Latin, undeclined: "возвращает Promise"; approved 7 vs "промис" 1). States: resolves → разрешается; rejects → отклоняется; is fulfilled → выполняется; settled → завершается.                                                                                                                     |
-| token / prompt (LLM)                       | токен / промпт (model decision: no evidence; "запрос" would clash with "request")                                                                                                                                                                                                                          |
-| session                                    | сеанс (approved 8 vs "сессия" 1)                                                                                                                                                                                                                                                                           |
-| instance                                   | экземпляр                                                                                                                                                                                                                                                                                                  |
-| listener / handler                         | слушатель / обработчик                                                                                                                                                                                                                                                                                     |
-| directory / folder                         | каталог / папка (папка only for user-facing Finder or Explorer folders)                                                                                                                                                                                                                                    |
-| throw an exception                         | выбрасывать исключение (model decision: approved strings vary between "бросит" and "кидая")                                                                                                                                                                                                                |
-| tutorial / guide / best practices          | руководство / руководство / рекомендации                                                                                                                                                                                                                                                                   |
-| URL                                        | URL (not "URL-адрес"; approved 20 vs 0)                                                                                                                                                                                                                                                                    |
-| web page / web technologies                | веб-страница / веб-технологии (always hyphenated)                                                                                                                                                                                                                                                          |
-| showcase (tag label)                       | Витрина (model decision: the existing "Примеры" collides with code examples)                                                                                                                                                                                                                               |
+| English                                    | Russian                                                                                                                                                                                                   |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| main process                               | основной процесс. Never "главный (main) процесс" in running text.                                                                                                                                         |
+| renderer process / renderer                | процесс отображения. "Renderer" on its own is also "процесс отображения". Don't use "процесс рендеринга", "рендерер", "графический процесс" or "визуализатор".                                            |
+| preload script                             | скрипт предварительной загрузки (`preload` stays when it's the option name)                                                                                                                               |
+| utility process                            | служебный процесс (`utilityProcess` stays as code) (model decision)                                                                                                                                       |
+| context isolation                          | изоляция контекста (`contextIsolation` stays as code) (model decision)                                                                                                                                    |
+| sandbox / sandboxed                        | песочница / "в песочнице", "изолированный в песочнице" (`sandbox` stays as an option name)                                                                                                                |
+| code signing / notarization                | подписывание кода (the signature itself: "подпись кода") / нотаризация (model decision)                                                                                                                   |
+| native module / native addon               | нативный модуль / нативное дополнение (Node.js addons: "дополнения Node.js") (model decision)                                                                                                             |
+| native (adjective: native UI, native tabs) | нативный                                                                                                                                                                                                  |
+| wrapper / to wrap                          | оболочка / оборачивать, обернуть                                                                                                                                                                          |
+| callback (prose)                           | функция обратного вызова. `callback` stays when it's a parameter name. (model decision)                                                                                                                   |
+| thread / thread-safe                       | поток / потокобезопасный (model decision)                                                                                                                                                                 |
+| process / child process                    | процесс / дочерний процесс                                                                                                                                                                                |
+| garbage collection                         | сборка мусора; "собирается сборщиком мусора" (model decision)                                                                                                                                             |
+| support (verb / noun)                      | поддерживать / поддержка ("поддерживается в Electron")                                                                                                                                                    |
+| breaking change(s)                         | критическое изменение / критические изменения. Never "важные изменения" or "ломающие изменения".                                                                                                          |
+| deprecated / deprecation warning           | устаревший, "устарел(а/о)" / предупреждение об устаревании. Never "обесценивание".                                                                                                                        |
+| feature                                    | возможность (MDN ru); функциональность only for "functionality", and функция only for a function in code. Never "фича".                                                                                   |
+| release (noun)                             | выпуск, or версия for a specific numbered version; the act of releasing: "выпуск" (model decision). Avoid "релиз".                                                                                        |
+| stable / beta / alpha / nightly            | стабильная / бета / альфа / nightly (model decision)                                                                                                                                                      |
+| end-of-life / end of support               | окончание поддержки ("Окончание поддержки версии 27.x.y")                                                                                                                                                 |
+| frameless window                           | окно без рамки (model decision)                                                                                                                                                                           |
+| taskbar / system tray                      | панель задач / трей: "значок в трее", "системный трей". `Tray` stays as code.                                                                                                                             |
+| clipboard                                  | буфер обмена (model decision)                                                                                                                                                                             |
+| crash / crash reporter                     | сбой / система отчетов о сбоях (`crashReporter` stays as code) (model decision)                                                                                                                           |
+| CLI switch / Chromium or V8 flag           | ключ командной строки / флаг (model decision)                                                                                                                                                             |
+| bug / GitHub issue                         | ошибка / issue (Latin, undeclined; prefer "issue на GitHub"; if agreement is unavoidable, treat it as feminine). Use "проблема" only for a problem in general ("проблемы безопасности"). (model decision) |
+| pull request                               | pull request (Latin, masculine: "этот pull request") (model decision)                                                                                                                                     |
+| maintainer / contributor                   | мейнтейнер / участник (model decision)                                                                                                                                                                    |
+| upstream                                   | upstream (Latin; as a modifier with a hyphen: "upstream-проекты")                                                                                                                                         |
+| userland                                   | пользовательское пространство (as in the approved glossary)                                                                                                                                               |
+| app / desktop app / cross-platform         | приложение / настольное приложение / кроссплатформенный (model decision on spelling)                                                                                                                      |
+| web contents / web content                 | веб-содержимое (`webContents` stays as code). Never "сетевой контент".                                                                                                                                    |
+| Promise (prose)                            | Promise (Latin, undeclined: "возвращает Promise"; approved 7 vs "промис" 1). States: resolves → разрешается; rejects → отклоняется; is fulfilled → выполняется; settled → завершается.                    |
+| token / prompt (LLM)                       | токен / промпт (model decision)                                                                                                                                                                           |
+| session                                    | сеанс                                                                                                                                                                                                     |
+| instance                                   | экземпляр                                                                                                                                                                                                 |
+| listener / handler                         | слушатель / обработчик                                                                                                                                                                                    |
+| directory / folder                         | каталог / папка (папка only for user-facing Finder or Explorer folders)                                                                                                                                   |
+| throw an exception                         | выбрасывать исключение (model decision)                                                                                                                                                                   |
+| tutorial / guide / best practices          | руководство / руководство / рекомендации                                                                                                                                                                  |
+| URL                                        | URL (not "URL-адрес"; approved 20 vs 0)                                                                                                                                                                   |
+| web page / web technologies                | веб-страница / веб-технологии (always hyphenated)                                                                                                                                                         |
+| showcase (tag label)                       | Витрина (model decision)                                                                                                                                                                                  |
 
 Keep in Latin script, as the shared list says: ASAR, IPC, IME, MAS, OSR, CRT, DMG, MSI, Mojo, V8, webview, DevTools, Squirrel, and every product name (Electron, Chromium, Node.js, npm, GitHub…). Never transliterate them ("Электрон", "Хромиум").
 
-**Docs house style**
+<details>
+<summary>Notes for reviewers: evidence and model decisions in this table</summary>
+
+- **main process:** Approved 6 vs "главный процесс" 3.
+- **renderer process / renderer:** Approved 12, including the glossary and process-model.
+- **utility process:** No evidence; "служебный" is the standard Russian rendering of "utility".
+- **context isolation:** The approved strings leave it in English; this is the natural term.
+- **code signing / notarization:** No approved evidence; these are the standard terms in MS and Apple ru docs.
+- **native module / native addon:** The glossary's approved "собственный модуль" reads as "your own module"; approved strings use the adjective "нативный" 6 times elsewhere.
+- **callback (prose):** Approved strings only show the code form.
+- **thread / thread-safe:** No evidence.
+- **garbage collection:** No evidence.
+- **breaking change(s):** Approved 3.
+- **release (noun):** Approved evidence is 1 string; "выпуск" is the MS term.
+- **stable / beta / alpha / nightly:** No evidence.
+- **frameless window:** No evidence.
+- **clipboard:** Used consistently in the unapproved UI strings; it's the standard MS term.
+- **crash / crash reporter:** "сбой" is approved once; nothing approved for the reporter.
+- **CLI switch / Chromium or V8 flag:** "флаг" is approved for `-v`; "ключ" keeps switches apart from flags.
+- **bug / GitHub issue:** GitHub's ru calques "проблема" and "запрос на вытягивание" are unfamiliar to Russian developers.
+- **pull request:** Same reason as for GitHub issue.
+- **maintainer / contributor:** No evidence; these are the usual open-source terms.
+- **app / desktop app / cross-platform:** Spelling: the approved "кросс-платформенный" isn't the dictionary form.
+- **token / prompt (LLM):** No evidence; "запрос" would clash with "request".
+- **session:** Approved 8 vs "сессия" 1.
+- **throw an exception:** Approved strings vary between "бросит" and "кидая".
+- **showcase (tag label):** The existing "Примеры" collides with code examples.
+
+</details>
+
+#### Docs house style
 
 - Section headings (model decision for all except "Статические методы": they don't appear in the sample, so these are the forms that parallel the approved one):
   - События, События экземпляра
@@ -878,16 +1045,18 @@ Keep in Latin script, as the shared list says: ASAR, IPC, IME, MAS, OSR, CRT, DM
 - breaking-changes.md headings:
   - "Запланированные критические изменения API (X.0)"; "Критические изменения API (X.0)"
   - "Удалено: X", "Устарело: X", "Изменение поведения: X", "Изменение API: X", "Изменено значение по умолчанию: X". These match the approved definitions list. Use the neuter "Удалено", not "Удален".
-  - Code comments: "// Устарело", "// Заменить на"
+- Code comments: "// Устарело", "// Заменить на"
 - Abbreviations and notes:
   - "Note:" → "Примечание:"; "Note that …" → "Обратите внимание, что …" (approved 3)
   - "e.g." → "например" ("(например, …)"; approved 2 vs "напр." 1)
   - "i.e." → "т. е." (with a space, per Мильчин)
-- Menu names in prose: Файл, Правка, Вид, Окно, Справка (model decision: these are the standard Windows ru menu names). Keep them in English when quoting code.
+- Default menu names in prose: Файл, Правка, Вид, Окно, Справка (model decision: these are the standard Windows ru menu names). Keep them in English when quoting code.
 - Platforms: "на macOS", "на Windows", "на Linux" (approved 11 vs "в macOS" 1).
 - Headings that describe an action use a verbal noun ("Использование скриптов предварительной загрузки"). Headings that give advice use the imperative ("Загружайте только безопасный контент").
 
-**Blog house style** (no approved blog strings; the forms below are the consistent existing translations, adopted as model decisions)
+#### Blog house style
+
+There are no approved blog strings. The forms below are the consistent existing translations, adopted as model decisions.
 
 - "Electron X.0.0 вышел!"; "Команда Electron рада объявить о выпуске Electron X.0.0!"
 - "Изменения стека"; "Новые возможности и улучшения"; "Что дальше?"; "[Новое в 152](...)"; "Критические изменения" (never "Важные изменения"); "Окончание поддержки версии 36.x.y"
@@ -896,23 +1065,23 @@ Keep in Latin script, as the shared list says: ASAR, IPC, IME, MAS, OSR, CRT, DM
 - "Removed: X" → "Удалено: X"; "Deprecated: X" → "Устарело: X" (the same as in docs).
 - "Introducing X" → "Представляем X".
 
-**Website UI**
+#### Website UI
 
 - Buttons and commands use the infinitive: "Копировать", "Закрыть", "Отменить". States use the short participle: "Скопировано". Use "Назад" / "Далее" (approved). Error prompts use the polite imperative: "Повторите попытку" (approved).
 - Plural strings (`One post|{count} posts`): Docusaurus selects forms for ru in the order one|few|many. Write **three** forms, all with the placeholder: `{count} запись|{count} записи|{count} записей`. Never write a literal "Один" form, because it would also show for 21, 31…. Never write only two forms, because the second would show for 2–4 ("2 постов"). For reading time: `{readingTime} мин. чтения` in all three forms.
 
-**Typography and register**
+#### Typography and register
 
 - Address the reader indirectly, as MDN ru requires: prefer impersonal constructions ("Это можно сделать…", "Подробнее см. …", "Исчерпывающую информацию можно найти в …") over "you" sentences. Step-by-step instructions still use imperatives ("Выполните", "Добавьте"). When "вы" is unavoidable, write it lower case (approved 42 vs capitalised "Вы" mid-sentence 15). Never use "ты".
 - Quotation marks: «…» in prose, with „…“ for quotes inside quotes (model decision: approved strings copy the English straight quotes, but «» is the Russian norm). That includes UI strings: `«{tagName}»`. Keep straight quotes inside code, and keep the quotes in "Событие: 'x'" as they are.
 - Dash: use the em dash with spaces ( — ) in prose ("HTML-файл — это точка входа") (model decision: approved strings misuse `-`). Keep the English `-` only as the separator in parameter, return and property lines.
-- ё: always write "ё" ("ещё", "тёмный", "её", "всё"), as MDN ru requires. Approved strings mix both; existing ones are fixed in a later pass.
+- ё: always write "ё" ("ещё", "тёмный", "её", "всё"), as MDN ru requires. Approved strings mix both. Don't fix existing strings one by one: they will be fixed together later.
 - "по умолчанию" is always two words with no hyphen.
 - Product and API names are never inflected and never get Russian endings ("Electron'а", "EventEmitter'ом"). Use a generic noun in front when Russian grammar needs a case: "приложение Electron" (approved 5 vs "Electron-приложение" 0), "в Electron", "команда Electron", "является экземпляром `EventEmitter`". Treat Electron as masculine ("Electron вышел"), and API as masculine ("API был изменен").
 - Latin vs Cyrillic: keep Latin for product names, acronyms and the terms marked Latin above (pull request, issue, upstream, nightly, Promise, DevTools). Everything else gets a real Russian term from the table. Don't use slang transliterations such as "фича" or "колбэк". "коммит" is fine, but only for git commits.
 - Keep "..." as written in the source; don't replace it with "…".
 
-**Pitfalls in approved strings (don't copy)**
+#### Pitfalls in approved strings (don't copy them)
 
 - Strings approved while still in English: 22 prose strings in security.md and elsewhere, e.g. 7320560 ("Context isolation is an Electron feature…").
 - Code spans changed or translated: `calllback` (7604401), `<code>объектом</code>` for `Object` (7604787), `WebContents[]` cut to `WebContents` (7571399).
@@ -927,65 +1096,96 @@ Keep in Latin script, as the shared list says: ASAR, IPC, IME, MAS, OSR, CRT, DM
 
 ### Brazilian Portuguese (pt-BR)
 
-Write Brazilian Portuguese only. Approved strings are thin (454 in the sample, almost none in the blog), so many entries below are marked `(model decision: …)`. Those follow the Microsoft pt-BR localization style guide and MDN pt-BR usage. They take precedence over older approved strings that disagree with them.
+Write Brazilian Portuguese only. Approved strings are thin (454 in the sample, almost none in the blog), so many entries below are marked (model decision). These follow the Microsoft pt-BR localization style guide and MDN pt-BR usage. They take precedence over older approved strings that disagree with them.
 
-**Terminology**
+#### Terminology
 
-| English                           | Brazilian Portuguese                                                                                                                                                                                                                                                                                                       |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| main process                      | processo principal                                                                                                                                                                                                                                                                                                         |
-| renderer process / renderer       | processo de renderização / renderizador. Never "processo de processador" or "processo renderer".                                                                                                                                                                                                                           |
-| preload script                    | script de pré-carregamento (model decision: approved "script de preload" comes from 3 low-quality strings in one file; tutorials and security.md use "pré-carregamento", and "pré-carga" is also in use, so pick one Portuguese form)                                                                                      |
-| utility process                   | processo utilitário (`utilityProcess` stays as code) (model decision: no evidence; a plain Portuguese term matches "processo principal")                                                                                                                                                                                   |
-| process / child process           | processo / processo filho (model decision: no evidence; standard term)                                                                                                                                                                                                                                                     |
-| context isolation                 | isolamento de contexto                                                                                                                                                                                                                                                                                                     |
-| sandbox / sandboxed / unsandboxed | o sandbox (masc.) / em sandbox / sem sandbox. Never "caixa de areia". (model decision: the one approved "caixa de areia", 7320472, is a literal calque; unapproved strings use "sandbox")                                                                                                                                  |
-| code signing / notarization       | assinatura de código / notarização (model decision: thin evidence; Apple and Microsoft pt-BR terms)                                                                                                                                                                                                                        |
-| native module / native addon      | módulo nativo / addon nativo (masc.)                                                                                                                                                                                                                                                                                       |
-| wrapper / to wrap                 | wrapper (masc.) / encapsular (model decision: no evidence)                                                                                                                                                                                                                                                                 |
-| callback (prose)                  | callback (masc., "o callback"); `callback` stays as a parameter name. Don't use "função de retorno de chamada".                                                                                                                                                                                                            |
-| thread / thread-safe              | thread (fem., "a thread") / thread-safe (model decision: no evidence; established anglicism)                                                                                                                                                                                                                               |
-| garbage collection                | coleta de lixo ("coletado pelo coletor de lixo") (model decision: no evidence; MDN pt-BR term)                                                                                                                                                                                                                             |
-| support (verb)                    | oferecer suporte a, ter suporte a, ser compatível com; "sem suporte" for "unsupported". Avoid "suportar" ("suportados", "não suportado"). (model decision: 2 approved strings use "suportar", but in Portuguese it mainly means "to tolerate", and the Microsoft guide avoids it)                                          |
-| breaking change(s)                | alteração(ões) significativa(s) (approved in forge-v6-release; the Microsoft pt-BR term). Never just "alterações".                                                                                                                                                                                                         |
-| deprecated                        | descontinuado ("_Descontinuado_"; agree in prose: "a API descontinuada") (model decision: 0 approved; "descontinuado" appears in 33 of 39 unapproved strings, against "depreciado"/"obsoleto")                                                                                                                             |
-| feature                           | recurso (plural "recursos"). "funcionalidade" only for "functionality".                                                                                                                                                                                                                                                    |
-| release (noun) / to release       | versão (the act of releasing: "lançamento") / lançar                                                                                                                                                                                                                                                                       |
-| stable / beta / alpha / nightly   | estável / beta / alfa / nightly (model decision: no evidence)                                                                                                                                                                                                                                                              |
-| end-of-life / end of support      | fim da vida útil / fim do suporte (model decision: no evidence; Microsoft lifecycle terms)                                                                                                                                                                                                                                 |
-| frameless window                  | janela sem moldura (model decision: no evidence)                                                                                                                                                                                                                                                                           |
-| taskbar / system tray             | barra de tarefas / bandeja do sistema (`Tray` stays as code)                                                                                                                                                                                                                                                               |
-| clipboard                         | área de transferência                                                                                                                                                                                                                                                                                                      |
-| crash / hang                      | falhar, falha / travar ("se um site falhasse ou travasse")                                                                                                                                                                                                                                                                 |
-| crash reporter                    | relatório de falhas (prose); `crashReporter` stays (model decision: no evidence)                                                                                                                                                                                                                                           |
-| CLI switch / Chromium or V8 flag  | opção de linha de comando / flag (fem., "a flag") (model decision: no evidence)                                                                                                                                                                                                                                            |
-| bug                               | bug (masc.)                                                                                                                                                                                                                                                                                                                |
-| GitHub issue                      | issue (fem., "a issue"), "issue do GitHub" if ambiguous. Generic "issue/problem" in prose stays "problema". (model decision: no evidence; "problema" already covers generic problems in many strings, e.g. "problemas de incompatibilidade", so a GitHub item needs a distinct word, and Brazilian developers use "issue") |
-| pull request, upstream, userland  | keep in English ("o pull request")                                                                                                                                                                                                                                                                                         |
-| maintainer / contributor          | mantenedor(a) / contribuidor(a) (model decision: no evidence; GitHub pt-BR keeps "colaborador" for repo collaborators)                                                                                                                                                                                                     |
-| app / application                 | aplicativo (approved majority 18 vs. 12 "aplicação"). Use one term throughout a page.                                                                                                                                                                                                                                      |
-| desktop app / Electron app        | aplicativo desktop / aplicativo Electron (not "aplicativo de elétron", not "app de Electron")                                                                                                                                                                                                                              |
-| cross-platform                    | multiplataforma, no hyphen and no plural ending: "aplicativos multiplataforma" (model decision: approved "multi-plataformas" breaks the 2009 spelling reform)                                                                                                                                                              |
-| web contents / web page           | conteúdo web / página da web                                                                                                                                                                                                                                                                                               |
-| browser / tab                     | navegador / aba                                                                                                                                                                                                                                                                                                            |
-| Promise (prose)                   | Promise (fem., "uma Promise"); `Promise<T>` only as code. States: pendente, resolvida, rejeitada, cumprida (fulfilled), concluída (settled). (model decision: no approved evidence; MDN pt-BR keeps "Promise")                                                                                                             |
-| event / listener / handler        | evento / listener (masc.) / manipulador ("manipulador do evento `ready`"). Keep `listener` and `handler` as code when they are parameter names.                                                                                                                                                                            |
-| file / directory / folder         | arquivo / diretório / pasta                                                                                                                                                                                                                                                                                                |
-| user / developer                  | usuário / desenvolvedor                                                                                                                                                                                                                                                                                                    |
-| default (noun)                    | padrão ("o comportamento padrão", "por padrão")                                                                                                                                                                                                                                                                            |
-| to enable / to disable            | habilitar / desabilitar for settings and options; "ativar / desativar" is acceptable in UI labels. Don't mix them in one page. (model decision: unapproved security.md mixes both)                                                                                                                                         |
-| download                          | download (masc.) / baixar, fazer download                                                                                                                                                                                                                                                                                  |
-| log(s)                            | log(s)                                                                                                                                                                                                                                                                                                                     |
-| array / string / framework        | array (masc.) / string (fem. in prose) / framework (masc.)                                                                                                                                                                                                                                                                 |
-| token / prompt (LLM)              | token / prompt (masc.)                                                                                                                                                                                                                                                                                                     |
-| meetup, Tech Talk                 | keep in English                                                                                                                                                                                                                                                                                                            |
-| showcase (tag label)              | vitrine (model decision: unapproved tags.yml uses it; natural pt-BR)                                                                                                                                                                                                                                                       |
-| blog post (UI)                    | postagem (approved), not "post"                                                                                                                                                                                                                                                                                            |
-| search (UI)                       | pesquisar / pesquisa (approved majority over "buscar"/"busca")                                                                                                                                                                                                                                                             |
+| English                           | Brazilian Portuguese                                                                                                                                          |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| main process                      | processo principal                                                                                                                                            |
+| renderer process / renderer       | processo de renderização / renderizador. Never "processo de processador" or "processo renderer".                                                              |
+| preload script                    | script de pré-carregamento (model decision)                                                                                                                   |
+| utility process                   | processo utilitário (`utilityProcess` stays as code) (model decision)                                                                                         |
+| process / child process           | processo / processo filho (model decision)                                                                                                                    |
+| context isolation                 | isolamento de contexto                                                                                                                                        |
+| sandbox / sandboxed / unsandboxed | o sandbox (masc.) / em sandbox / sem sandbox. Never "caixa de areia". (model decision)                                                                        |
+| code signing / notarization       | assinatura de código / notarização (model decision)                                                                                                           |
+| native module / native addon      | módulo nativo / addon nativo (masc.)                                                                                                                          |
+| wrapper / to wrap                 | wrapper (masc.) / encapsular (model decision)                                                                                                                 |
+| callback (prose)                  | callback (masc., "o callback"); `callback` stays as a parameter name. Don't use "função de retorno de chamada".                                               |
+| thread / thread-safe              | thread (fem., "a thread") / thread-safe (model decision)                                                                                                      |
+| garbage collection                | coleta de lixo ("coletado pelo coletor de lixo") (model decision)                                                                                             |
+| support (verb)                    | oferecer suporte a, ter suporte a, ser compatível com; "sem suporte" for "unsupported". Avoid "suportar" ("suportados", "não suportado"). (model decision)    |
+| breaking change(s)                | alteração(ões) significativa(s). Never just "alterações".                                                                                                     |
+| deprecated                        | descontinuado ("_Descontinuado_"; agree in prose: "a API descontinuada") (model decision)                                                                     |
+| feature                           | recurso (plural "recursos"). "funcionalidade" only for "functionality".                                                                                       |
+| release (noun) / to release       | versão (the act of releasing: "lançamento") / lançar                                                                                                          |
+| stable / beta / alpha / nightly   | estável / beta / alfa / nightly (model decision)                                                                                                              |
+| end-of-life / end of support      | fim da vida útil / fim do suporte (model decision)                                                                                                            |
+| frameless window                  | janela sem moldura (model decision)                                                                                                                           |
+| taskbar / system tray             | barra de tarefas / bandeja do sistema (`Tray` stays as code)                                                                                                  |
+| clipboard                         | área de transferência                                                                                                                                         |
+| crash / hang                      | falhar, falha / travar ("se um site falhasse ou travasse")                                                                                                    |
+| crash reporter                    | relatório de falhas (prose); `crashReporter` stays (model decision)                                                                                           |
+| CLI switch / Chromium or V8 flag  | opção de linha de comando / flag (fem., "a flag") (model decision)                                                                                            |
+| bug                               | bug (masc.)                                                                                                                                                   |
+| GitHub issue                      | issue (fem., "a issue"), "issue do GitHub" if ambiguous. Generic "issue/problem" in prose stays "problema". (model decision)                                  |
+| pull request, upstream, userland  | keep in English ("o pull request")                                                                                                                            |
+| maintainer / contributor          | mantenedor(a) / contribuidor(a) (model decision)                                                                                                              |
+| app / application                 | aplicativo. Use one term throughout a page.                                                                                                                   |
+| desktop app / Electron app        | aplicativo desktop / aplicativo Electron (not "aplicativo de elétron", not "app de Electron")                                                                 |
+| cross-platform                    | multiplataforma, no hyphen and no plural ending: "aplicativos multiplataforma" (model decision)                                                               |
+| web contents / web page           | conteúdo web / página da web                                                                                                                                  |
+| browser / tab                     | navegador / aba                                                                                                                                               |
+| Promise (prose)                   | Promise (fem., "uma Promise"); `Promise<T>` only as code. States: pendente, resolvida, rejeitada, cumprida (fulfilled), concluída (settled). (model decision) |
+| event / listener / handler        | evento / listener (masc.) / manipulador ("manipulador do evento `ready`"). Keep `listener` and `handler` as code when they are parameter names.               |
+| file / directory / folder         | arquivo / diretório / pasta                                                                                                                                   |
+| user / developer                  | usuário / desenvolvedor                                                                                                                                       |
+| default (noun)                    | padrão ("o comportamento padrão", "por padrão")                                                                                                               |
+| to enable / to disable            | habilitar / desabilitar for settings and options; "ativar / desativar" is acceptable in UI labels. Don't mix them in one page. (model decision)               |
+| download                          | download (masc.) / baixar, fazer download                                                                                                                     |
+| log(s)                            | log(s)                                                                                                                                                        |
+| array / string / framework        | array (masc.) / string (fem. in prose) / framework (masc.)                                                                                                    |
+| token / prompt (LLM)              | token / prompt (masc.)                                                                                                                                        |
+| meetup, Tech Talk                 | keep in English                                                                                                                                               |
+| showcase (tag label)              | vitrine (model decision)                                                                                                                                      |
+| blog post (UI)                    | postagem, not "post"                                                                                                                                          |
+| search (UI)                       | pesquisar / pesquisa                                                                                                                                          |
 
 Use the masculine article with product names in prose: "o Electron", "o Node.js", "o Chromium", "o npm" (approved: "o Electron" 8 times vs. 5 without an article, mostly at sentence start).
 
-**Docs house style**
+<details>
+<summary>Notes for reviewers: evidence and model decisions in this table</summary>
+
+- **preload script:** Approved "script de preload" comes from 3 low-quality strings in one file; tutorials and security.md use "pré-carregamento", and "pré-carga" is also in use, so pick one Portuguese form.
+- **utility process:** No evidence; a plain Portuguese term matches "processo principal".
+- **process / child process:** No evidence; standard term.
+- **sandbox / sandboxed / unsandboxed:** The one approved "caixa de areia", 7320472, is a literal calque; unapproved strings use "sandbox".
+- **code signing / notarization:** Thin evidence; Apple and Microsoft pt-BR terms.
+- **wrapper / to wrap:** No evidence.
+- **thread / thread-safe:** No evidence; established anglicism.
+- **garbage collection:** No evidence; MDN pt-BR term.
+- **support (verb):** 2 approved strings use "suportar", but in Portuguese it mainly means "to tolerate", and the Microsoft guide avoids it.
+- **breaking change(s):** Approved in forge-v6-release; the Microsoft pt-BR term.
+- **deprecated:** 0 approved; "descontinuado" appears in 33 of 39 unapproved strings, against "depreciado"/"obsoleto".
+- **stable / beta / alpha / nightly:** No evidence.
+- **end-of-life / end of support:** No evidence; Microsoft lifecycle terms.
+- **frameless window:** No evidence.
+- **crash reporter:** No evidence.
+- **CLI switch / Chromium or V8 flag:** No evidence.
+- **GitHub issue:** No evidence; "problema" already covers generic problems in many strings, e.g. "problemas de incompatibilidade", so a GitHub item needs a distinct word, and Brazilian developers use "issue".
+- **maintainer / contributor:** No evidence; GitHub pt-BR keeps "colaborador" for repo collaborators.
+- **app / application:** Approved majority 18 vs. 12 "aplicação".
+- **cross-platform:** Approved "multi-plataformas" breaks the 2009 spelling reform.
+- **Promise (prose):** No approved evidence; MDN pt-BR keeps "Promise".
+- **to enable / to disable:** Unapproved security.md mixes both.
+- **showcase (tag label):** Unapproved tags.yml uses it; natural pt-BR.
+- **blog post (UI):** Approved.
+- **search (UI):** Approved majority over "buscar"/"busca".
+
+</details>
+
+#### Docs house style
 
 - Section headings:
   - Eventos, Eventos de instância
@@ -1011,7 +1211,9 @@ Use the masculine article with product names in prose: "o Electron", "o Node.js"
 - Default menu names in prose: Arquivo, Editar, Exibir, Janela, Ajuda. Keep them in English when quoting code.
 - Code comments: translate into natural pt-BR imperatives: "// Substitua por" (not "Substituir com"), "// Descontinuado".
 
-**Blog house style** (model decision for all: no approved release-post strings in the sample)
+#### Blog house style
+
+Everything here is a model decision: there are no approved release-post strings in the sample.
 
 - "O Electron X foi lançado!"
 - "Alterações na stack"; "Novos recursos e melhorias"; "O que vem por aí"; "[Novidades do 152](...)"
@@ -1019,13 +1221,13 @@ Use the masculine article with product names in prose: "o Electron", "o Node.js"
 - "Removido: X"; "Descontinuado: X" (same as docs)
 - "Alterações significativas" (approved in forge-v6-release); "Fim do suporte para o Electron X.y.z"
 
-**Website UI**
+#### Website UI
 
 - Buttons and actions use the infinitive: "Copiar", "Fechar", "Editar esta página", "Ver todas as tags", "Ver mais" (not "Veja mais"), "Tentar novamente". "Leia mais" is established and can stay.
 - Admonition titles: Observação, Dica, Informação, Aviso, Cuidado, Perigo. These are titles only. The `:::note`/`:::warning` markers themselves never change.
 - Plural forms keep the `|` separator and every `{placeholder}`: `Uma postagem|{count} postagens`.
 
-**Typography and register**
+#### Typography and register
 
 - Address the reader as "você" (68 uses, no "tu" or "vós"). Use "seu/sua", not "teu/tua". Where you can, drop the repeated "você" subject.
 - Instructions use the "você" imperative (subjunctive form): "Instale", "Execute", "Verifique", "Crie". Never use the "tu" form ("Instala", "Cria"). Don't add "Por favor" to instructions (model decision: 2 approved strings do; the Microsoft guide drops it as unnecessary).
@@ -1041,9 +1243,9 @@ Use the masculine article with product names in prose: "o Electron", "o Node.js"
 - Accepted anglicisms: app (only in UI labels if space is tight), framework, log, download, token, prompt, callback, listener, thread, sandbox, wrapper, flag, issue, pull request, upstream, userland, nightly, stack, array, string, shell, kernel, cache. Translate where Portuguese is standard: navegador, área de transferência, barra de tarefas, coleta de lixo, recurso, padrão, diretório.
 - Accents are mandatory: "página" (not "pagina"), "secundárias", "privilégios". A missing accent is an error, not a style choice.
 
-**Pitfalls** (seen in approved strings; don't copy them)
+#### Pitfalls in approved strings (don't copy them)
 
-- Translated code spans or type names: "<code>exigir</code>" for `require` (7051247), "<code>de conteúdo</code>" (7051261), "<code>scripts do preload</code>" (7598326), "`listener` Função" (7037869), "(Padrão: <code>falso</code>)" (7592490). Everything inside `<code>`, and every type name, stays byte-identical.
+- Translated code spans or type names: "<code>exigir</code>" for `require` (7051247), "<code>de conteúdo</code>" (7051261), "<code>scripts do preload</code>" (7598326), "`listener` Função" (7037869), "(Padrão: <code>falso</code>)" (7592490). Everything inside `<code>`, and every type name, stays exactly the same.
 - Wrong event name copied from the line above: "Event: 'page-favicon-updated'" → "Evento: 'page-title-updated'" (7030959). Copy identifiers from the source string itself.
 - Translated admonition marker: ":::warning" → ":::aviso" (7320496). Markers never change.
 - "processo de processador" for "renderer process" (7042875, 7042897, 7042963). Use "processo de renderização".
