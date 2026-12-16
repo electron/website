@@ -42,7 +42,7 @@ Electron 32 upgrades Chromium from `126.0.6478.36` to `128.0.6613.36`, Node from
 - Extended `WebContentsView` to accept pre-existing `webContents` objects. [#42086](https://github.com/electron/electron/pull/42086)
 - Added a new property `prefersReducedTransparency` to `nativeTheme`, which indicates whether the user has chosen to reduce OS-level transparency via system accessibility settings. [#43137](https://github.com/electron/electron/pull/43137)
 - Aligned failure pathway in File System Access API with upstream when attempting to open a file or directory in a blocked path. [#42993](https://github.com/electron/electron/pull/42993)
-- Enabled the Windows Control Overlay API on Linux. [#42681](https://github.com/electron/electron/pull/42681)
+- Enabled the Window Controls Overlay API on Linux. [#42681](https://github.com/electron/electron/pull/42681)
 - Enabled `zstd` compression in network requests. [#43300](https://github.com/electron/electron/pull/43300)
 
 ## Breaking Changes

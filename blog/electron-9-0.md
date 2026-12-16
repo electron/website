@@ -43,7 +43,7 @@ See the [9.0.0 release notes](https://github.com/electron/electron/releases/tag/
 - Set `app.enableRendererProcessReuse` to true by default. [#22336](https://github.com/electron/electron/pull/22336)
   - This is continued work for a future requirement that native Node modules loaded in the renderer process be either [N-API](https://nodejs.org/api/n-api.html) or [Context Aware](https://nodejs.org/api/addons.html#addons_context_aware_addons). Full info and proposed timeline is detailed in [this issue](https://github.com/electron/electron/issues/18397).
 - Sending non-JavaScript objects over IPC now throws an exception. [#21560](https://github.com/electron/electron/pull/21560)
-  - This behavior was depreciated in Electron 8.0. In Electron 9.0, the old serialization algorithm has been removed, and sending such non-serializable objects will now throw an "object could not be cloned" error.
+  - This behavior was deprecated in Electron 8.0. In Electron 9.0, the old serialization algorithm has been removed, and sending such non-serializable objects will now throw an "object could not be cloned" error.
 
 More information about these and future changes can be found on the [Planned Breaking Changes](https://github.com/electron/electron/blob/master/docs/breaking-changes.md) page.
 
@@ -64,7 +64,7 @@ More information about these and future changes can be found on the [Planned Bre
 
 The following APIs are now deprecated or removed:
 
-- `shell.openItem` API is now depreciated, and replaced with an asynchronous `shell.openPath API`.
+- `shell.openItem` API is now deprecated, and replaced with an asynchronous `shell.openPath API`.
 - `<webview>.getWebContents`, which was deprecated in Electron 8.0, is now removed.
 - `webFrame.setLayoutZoomLevelLimits`, which was deprecated in Electron 8.0, is now removed.
 
@@ -84,6 +84,6 @@ For information on planned breaking changes in upcoming versions of Electron, [s
 
 Without contextIsolation, any code running in a renderer process can quite easily reach into Electron internals or an app's preload script. That code can then perform privileged actions that Electron wants to keep restricted.
 
-Changing this default improves the default security of Electron apps, so that apps will need to deliberately opt in to the insecure behaviour. Electron will depreciate the current default of `contextIsolation` in Electron 10.0, and change to the new default (`true`) in Electron 12.0.
+Changing this default improves the default security of Electron apps, so that apps will need to deliberately opt in to the insecure behaviour. Electron will deprecate the current default of `contextIsolation` in Electron 10.0, and change to the new default (`true`) in Electron 12.0.
 
 For more information on `contextIsolation`, how to enable it easily and it's security benefits please see our dedicated [Context Isolation Document](https://github.com/electron/electron/blob/master/docs/tutorial/context-isolation.md).

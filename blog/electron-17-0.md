@@ -36,7 +36,7 @@ See the [17.0.0 release notes](https://github.com/electron/electron/releases/tag
   - [New in Chrome 98](https://developer.chrome.com/blog/new-in-chrome-98/)
 - Node.js `16.13.0`
   - [Node 16.13.0 blog post](https://nodejs.org/en/blog/release/v16.13.0/)
-- V8 `9.8
+- V8 `9.8`
 
 ## Breaking Changes
 

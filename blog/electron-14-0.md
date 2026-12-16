@@ -168,7 +168,7 @@ for migration instructions and reference.
 - Added experimental cookie encryption support behind an [Electron Fuse](https://www.electronjs.org/docs/tutorial/fuses). [#29492](https://github.com/electron/electron/pull/29492)
 - Added missing `resourceType` conversions for `webRequest` listener details: `font`, `ping`, `cspReport`, `media`, `webSocket`. [#30050](https://github.com/electron/electron/pull/30050)
 - Added new `session.storagePath` API to get the path on disk for session-specific data. [#28665](https://github.com/electron/electron/pull/28665)
-- Added support for Windows Control Overlay on macOS. [#29986](https://github.com/electron/electron/pull/29986)
+- Added support for Window Controls Overlay on macOS. [#29986](https://github.com/electron/electron/pull/29986)
 - Added support for directing Chromium logging to a file with `--log-file=.../path/to/file.log`. Also, it's now possible to enable logging from JavaScript by appending command-line switches during the first JS tick. [#29963](https://github.com/electron/electron/pull/29963)
 - Added support for the des-ede3 cipher in node crypto. [#27897](https://github.com/electron/electron/pull/27897)
 - Added a `ContextBridgeMutability` feature that allows context bridge objects to be mutated. [#27348](https://github.com/electron/electron/pull/27348)

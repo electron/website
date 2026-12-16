@@ -6,7 +6,7 @@ slug: migrate-to-webcontentsview
 tags: [community]
 ---
 
-`BrowserView` has been deprecated since [Electron 30](http://www.electronjs.org/blog/electron-30-0) and is replaced by `WebContentView`. Thankfully, migrating is fairly painless.
+`BrowserView` has been deprecated since [Electron 30](http://www.electronjs.org/blog/electron-30-0) and is replaced by `WebContentsView`. Thankfully, migrating is fairly painless.
 
 ---
 
