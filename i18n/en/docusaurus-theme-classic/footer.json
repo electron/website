@@ -37,7 +37,7 @@
   },
   "link.item.label.Electron Forge": {
     "message": "Electron Forge",
-    "description": "The label of footer link with label=Electron Forge linking to https://electronforge.io"
+    "description": "The label of footer link with label=Electron Forge linking to https://forge.electronjs.org/"
   },
   "link.item.label.Electron Fiddle": {
     "message": "Electron Fiddle",

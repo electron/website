@@ -284,7 +284,7 @@ export default function Home() {
                 </p>
                 <div className={styles.buttonRow}>
                   <Link
-                    to="https://electronforge.io"
+                    to="https://forge.electronjs.org/getting-started/"
                     className="button button--primary"
                   >
                     Get started
