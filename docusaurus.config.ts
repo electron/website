@@ -129,7 +129,7 @@ const config: Config = {
           label: 'Tools',
           position: 'left',
           items: [
-            { to: 'https://electronforge.io', label: 'Electron Forge' },
+            { to: 'https://forge.electronjs.org/', label: 'Electron Forge' },
             { to: 'fiddle', label: 'Electron Fiddle' },
           ],
         },
@@ -198,7 +198,7 @@ const config: Config = {
           items: [
             {
               label: 'Electron Forge',
-              to: 'https://electronforge.io',
+              to: 'https://forge.electronjs.org/',
             },
             {
               label: 'Electron Fiddle',
